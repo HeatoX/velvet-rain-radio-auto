@@ -40,13 +40,17 @@ jobs:
       - name: Install Python dependencies
         run: pip install -q -r requirements.txt
 
-      - name: Decode YouTube OAuth token
+      - name: Decode YouTube OAuth & HF ZeroGPU tokens
         env:
           YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+          HF_TOKENS_B64: ${{ secrets.HF_TOKENS_B64 }}
         run: |
           mkdir -p brain
           if [ -n "$YOUTUBE_TOKEN_B64" ]; then
             echo "$YOUTUBE_TOKEN_B64" | base64 -d > brain/youtube_token.json
+          fi
+          if [ -n "$HF_TOKENS_B64" ]; then
+            echo "$HF_TOKENS_B64" | base64 -d > brain/hf_tokens.json
           fi
 
       - name: Run Velvet Rain Radio Autonomous Studio
