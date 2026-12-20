@@ -1,0 +1,49 @@
+name: Velvet Rain Radio — Super Analista IA Diario
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  daily-analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -q google-genai google-api-python-client google-auth requests
+
+      - name: Decode YouTube OAuth token
+        env:
+          YOUTUBE_TOKEN_B64: ${{ secrets.YOUTUBE_TOKEN_B64 }}
+        run: |
+          mkdir -p brain
+          if [ -n "$YOUTUBE_TOKEN_B64" ]; then
+            echo "$YOUTUBE_TOKEN_B64" | base64 -d > brain/youtube_token.json
+          fi
+
+      - name: Run Super Growth Analyst & Telegram Report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_1: ${{ secrets.GEMINI_API_KEY_1 }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python super_growth_analyst.py
+
+      - name: Save growth_brain.json
+        run: |
+          git config user.name "velvet-rain-bot"
+          git config user.email "bot@velvet-rain.auto"
+          git add brain/growth_brain.json || true
+          git diff --staged --quiet || (git commit -m "chore(analytics): update daily growth_brain" && git pull --rebase --autostash origin main && git push)

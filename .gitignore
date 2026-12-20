@@ -1,0 +1,10 @@
+output/
+branding/
+brain/youtube_token.json
+brain/client_secrets.json
+.env
+__pycache__/
+*.pyc
+*.mp4
+*.wav
+*.m4a
