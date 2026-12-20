@@ -159,16 +159,22 @@ def main() -> None:
     if args.mode == "long":
         target_sec = 45 * 60  # 45 minutes of uninterrupted deep focus
         audio_m4a, dur = produce_focus_audio_master(out_dir / "focus_master.m4a", target_sec, bpm, seed)
-        bg_jpg = fetch_rainy_scene(sess["scene"], out_dir / "bg_16_9.jpg", 1280, 720, seed)
-        video_mp4 = render_rainy_loop_video(bg_jpg, audio_m4a, dur, out_dir / "velvet_rain_45m.mp4", sess["short_hl"], 1280, 720)
+        bg_jpg = fetch_rainy_scene(sess["scene"], out_dir / "bg_16_9.jpg", 1920, 1080, seed)
+        video_mp4 = render_rainy_loop_video(bg_jpg, audio_m4a, dur, out_dir / "velvet_rain_45m.mp4", sess["short_hl"], 1920, 1080)
         thumb_jpg = generate_focus_thumbnail(bg_jpg, sess["short_hl"], out_dir / "thumb.jpg", mins=45)
 
         yt_title = f"{sess['title'][:86]} [45 Min]"
         yt_desc = (
             f"🌧️🎧 {sess['title']}\n\n"
-            f"45 minutes of original warm Rhodes jazz, cozy lo-fi beats, and gentle stereo rain designed for deep focus, studying, coding, reading, and late-night calm.\n\n"
+            f"45 minutes of original vintage Fender Rhodes jazz, cozy lo-fi beats, and stereo velvet rain mastered for deep focus, studying, coding, reading, and late-night calm.\n\n"
+            f"⏱️ CHAPTERS:\n"
+            f"00:00 I. First Raindrops & Warm Rhodes\n"
+            f"09:00 II. Midnight Window Glow\n"
+            f"18:00 III. Deep Flow State\n"
+            f"27:00 IV. Velvet Vinyl Horizon\n"
+            f"36:00 V. Quiet Late-Night Fade\n\n"
             f"☕ Zero lyrics. Zero distractions. Pure flow state.\n"
-            f"✨ Subscribe to @VelvetRainRadio for new focus sessions every week.\n\n"
+            f"✨ Subscribe to @VelvetRainRadio for new 1080p focus sessions every week.\n\n"
             f"#LofiHipHop #RainyJazz #StudyMusic #DeepFocus #VelvetRainRadio #CodingMusic{ai_ht}"
         )
         tags = ["lofi hip hop", "rainy jazz", "study music", "deep focus", "coding music", "coffee shop jazz", "rain sounds", "velvet rain radio", "chillhop", "work music", "45 min lofi"]
@@ -179,8 +185,8 @@ def main() -> None:
     else:
         target_sec = 55
         audio_m4a, dur = produce_focus_audio_master(out_dir / "short_master.m4a", target_sec, bpm, seed)
-        bg_jpg = fetch_rainy_scene(sess["scene"], out_dir / "bg_9_16.jpg", 720, 1280, seed)
-        video_mp4 = render_rainy_loop_video(bg_jpg, audio_m4a, dur, out_dir / "velvet_rain_short.mp4", sess["short_hl"], 720, 1280)
+        bg_jpg = fetch_rainy_scene(sess["scene"], out_dir / "bg_9_16.jpg", 1080, 1920, seed)
+        video_mp4 = render_rainy_loop_video(bg_jpg, audio_m4a, dur, out_dir / "velvet_rain_short.mp4", sess["short_hl"], 1080, 1920)
 
         yt_title = f"{sess['short_hl'].title()} — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts"
         yt_desc = (

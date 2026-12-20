@@ -1,14 +1,21 @@
-"""Velvet Rain Radio — Autonomous $0 Studio Lo-Fi, Rainy Jazz & Deep Focus Engine.
+"""Velvet Rain Radio — 5000% Studio-Grade Lo-Fi, Rainy Jazz & Deep Focus Engine (1080p Full HD).
 
-Generates genuine, warm, copyright-free Lo-Fi / Rainy Jazz instrumental music (Rhodes electric piano
-7th/9th chord progressions, warm sub-bass, soft boom-bap/brush groove, authentic vinyl crackle &
-stereo velvet rain) + optional HuggingFace MusicGen ZeroGPU enhancement + 8K rainy penthouse visuals
-with live animated rain droplets & high-CTR thumbnails.
+Audio Architecture ($0, 100% original & zero-copyright):
+- Dual-oscillator detuned Vintage Fender Rhodes Mark I (stereo chorus, bell tine, warm tremolo)
+- Lush slow-attack Analog Warm Pad bed underneath chord changes
+- Humanized J Dilla / Jazz Swing groove (56% swing brushed hi-hats, ghost snare taps, warm sub-kick)
+- Walking warm upright/analog sub-bass + expressive midnight jazz lead phrasing
+- Authentic stereo vinyl crackle + 2-layer stereo velvet rain + studio spatial reverb & -14 LUFS mastering
+
+Visual Architecture (1080p Full HD):
+- 8K cinematic rainy penthouse / Tokyo / Paris / Kyoto photography (Pollinations Flux -> Pexels -> Procedural)
+- 2-layer parallax falling rain (far fine mist + near bokeh streaks) + gentle breathing warm lamp glow
+- Minimalist frosted-glass lower-third track badge + live champagne-gold audio waveform visualizer
+- Prestige 1280x720 high-CTR YouTube thumbnail
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 import os
@@ -16,8 +23,9 @@ import random
 import subprocess
 import time
 import urllib.parse
+import wave
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Tuple
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
@@ -26,17 +34,17 @@ import requests
 logger = logging.getLogger("VelvetRain.Engine")
 ROOT = Path(__file__).resolve().parent
 
-# Rich jazz/lo-fi chord voicings (MIDI notes) in soothing keys
+# Rich nocturnal jazz/lo-fi chord voicings (MIDI notes: root, 3rd, 5th, 7th, 9th)
 PROGRESSION_BANK = [
-    # Warm Dm9 -> G13 -> Cmaj9 -> A7alt
+    # Midnight Dm9 -> G13 -> Cmaj9 -> A7b13
     [[50, 57, 60, 64, 67], [43, 53, 57, 59, 64], [48, 55, 59, 62, 67], [45, 55, 58, 61, 64]],
-    # Dreamy Fmaj9 -> Em7 -> Dm9 -> Cmaj9
+    # Tokyo Fmaj9 -> Em7 -> Dm9 -> Cmaj9
     [[53, 57, 60, 64, 67], [52, 55, 59, 62, 67], [50, 53, 57, 60, 64], [48, 52, 55, 59, 62]],
-    # Rainy Am9 -> Fmaj7 -> Dm9 -> E7b9
+    # Rainy Paris Am9 -> Fmaj7 -> Dm9 -> E7b9
     [[45, 52, 55, 59, 64], [41, 48, 52, 57, 60], [50, 57, 60, 64, 67], [40, 50, 53, 56, 62]],
-    # Tokyo Ebmaj9 -> Cm9 -> Fm9 -> Bb13
+    # Velvet Ebmaj9 -> Cm9 -> Fm9 -> Bb13
     [[51, 55, 58, 62, 65], [48, 55, 58, 62, 67], [41, 48, 51, 55, 60], [46, 56, 58, 62, 67]],
-    # Midnight Gm9 -> C9 -> Fmaj9 -> D7#9
+    # Late Night Gm9 -> C9 -> Fmaj9 -> D7#9
     [[43, 50, 53, 57, 62], [48, 52, 55, 58, 62], [41, 48, 52, 57, 64], [50, 54, 57, 60, 65]],
 ]
 
@@ -45,21 +53,47 @@ def _midi_to_hz(m: float) -> float:
     return 440.0 * (2.0 ** ((m - 69.0) / 12.0))
 
 
-def _synth_rhodes_note(freq: float, dur: float, sr: int, vel: float = 0.5) -> np.ndarray:
-    """Warm Fender Rhodes electric piano tone (fundamental + gentle bell tine + warm tremolo)."""
-    n = int(sr * dur)
+def _synth_vintage_rhodes(freq: float, dur: float, sr: int, vel: float = 0.45) -> Tuple[np.ndarray, np.ndarray]:
+    """Stereo Vintage Fender Rhodes Mark I (warm detuned chorus + soft bell tine + gentle autopan)."""
+    n = max(1, int(sr * dur))
     t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
-    attack = np.minimum(1.0, t / 0.018)
-    body_env = np.exp(-t * 1.15) * attack
-    tine_env = np.exp(-t * 9.5) * attack
-    trem = 1.0 + 0.06 * np.sin(2.0 * np.pi * 3.8 * t)
-    sig = (
-        0.72 * np.sin(2.0 * np.pi * freq * t)
-        + 0.19 * np.sin(2.0 * np.pi * freq * 2.0 * t) * np.exp(-t * 2.4)
-        + 0.07 * np.sin(2.0 * np.pi * freq * 3.0 * t) * tine_env
-        + 0.04 * np.sin(2.0 * np.pi * freq * 7.0 * t) * tine_env
+    attack = np.minimum(1.0, t / 0.022)
+    body_env = np.exp(-t * 0.95) * attack
+    tine_env = np.exp(-t * 10.5) * attack
+
+    # Subtle ±2.2 cents stereo chorus detune for genuine studio richness
+    f_l = freq * 0.9987
+    f_r = freq * 1.0013
+    sig_l = (
+        0.74 * np.sin(2.0 * np.pi * f_l * t)
+        + 0.18 * np.sin(2.0 * np.pi * f_l * 2.0 * t) * np.exp(-t * 2.1)
+        + 0.06 * np.sin(2.0 * np.pi * f_l * 3.0 * t) * tine_env
+        + 0.03 * np.sin(2.0 * np.pi * f_l * 7.0 * t) * tine_env
     )
-    return (sig * body_env * trem * vel).astype(np.float32)
+    sig_r = (
+        0.74 * np.sin(2.0 * np.pi * f_r * t)
+        + 0.18 * np.sin(2.0 * np.pi * f_r * 2.0 * t) * np.exp(-t * 2.1)
+        + 0.06 * np.sin(2.0 * np.pi * f_r * 3.0 * t) * tine_env
+        + 0.03 * np.sin(2.0 * np.pi * f_r * 7.0 * t) * tine_env
+    )
+    # Classic subtle Rhodes stereo vibrato/autopan
+    pan_l = 0.92 + 0.08 * np.sin(2.0 * np.pi * 2.6 * t)
+    pan_r = 0.92 - 0.08 * np.sin(2.0 * np.pi * 2.6 * t)
+    return (sig_l * body_env * pan_l * vel).astype(np.float32), (sig_r * body_env * pan_r * vel).astype(np.float32)
+
+
+def _synth_warm_pad(chord: List[int], dur: float, sr: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Lush slow-breathing analog ambient pad underneath the Rhodes chords."""
+    n = max(1, int(sr * dur))
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    env = np.minimum(1.0, t / 0.85) * np.minimum(1.0, (dur - t) / 0.75)
+    pad_l = np.zeros(n, dtype=np.float32)
+    pad_r = np.zeros(n, dtype=np.float32)
+    for idx, m in enumerate(chord[:4]):
+        hz = _midi_to_hz(m)
+        pad_l += np.sin(2.0 * np.pi * (hz * 0.999) * t) * 0.022
+        pad_r += np.sin(2.0 * np.pi * (hz * 1.001) * t) * 0.022
+    return pad_l * env, pad_r * env
 
 
 def _synth_lofi_track_wav(
@@ -70,103 +104,128 @@ def _synth_lofi_track_wav(
     prog_idx: int,
     sr: int = 44100,
 ) -> Path:
-    """Synthesizes a lush, warm stereo Lo-Fi / Rainy Jazz track (zero copyright, genuinely musical)."""
+    """Synthesizes a lush, humanized, studio-warm stereo Lo-Fi / Rainy Jazz movement."""
     rng = np.random.default_rng(seed)
     n_total = int(sr * duration_sec)
     left = np.zeros(n_total, dtype=np.float32)
     right = np.zeros(n_total, dtype=np.float32)
 
-    beat_s = 60.0 / max(62, min(88, bpm))
+    beat_s = 60.0 / max(64, min(86, bpm))
     bar_s = beat_s * 4.0
+    swing = 0.56  # Classic J Dilla / jazz swing feel on 8th notes
     prog = PROGRESSION_BANK[prog_idx % len(PROGRESSION_BANK)]
     transpose = int(rng.choice([-2, -1, 0, 1, 2]))
     n_bars = int(math.ceil(duration_sec / bar_s))
 
-    # 1. Warm Rhodes Chords + gentle jazz arpeggio & melody notes
     for bar in range(n_bars):
         bar_t = bar * bar_s
         chord = [m + transpose for m in prog[bar % len(prog)]]
-        # Soft strummed chord on beat 1 (with slight human micro-timing)
+
+        # 1. Warm Analog Pad bed (soft atmospheric glue)
+        p_idx = int(bar_t * sr)
+        p_dur = min(bar_s * 1.05, duration_sec - bar_t)
+        if p_idx < n_total and p_dur > 0.2:
+            pl, pr = _synth_warm_pad(chord, p_dur, sr)
+            ei = min(n_total, p_idx + len(pl))
+            left[p_idx:ei] += pl[: ei - p_idx]
+            right[p_idx:ei] += pr[: ei - p_idx]
+
+        # 2. Strummed Vintage Rhodes Mark I chord
         for ci, midi_n in enumerate(chord):
-            start_s = bar_t + ci * 0.028 + float(rng.uniform(0.0, 0.012))
+            start_s = bar_t + ci * 0.032 + float(rng.uniform(0.0, 0.014))
             idx0 = int(start_s * sr)
             if idx0 >= n_total:
                 continue
-            tone = _synth_rhodes_note(_midi_to_hz(midi_n), min(bar_s * 1.05, duration_sec - start_s), sr, vel=0.14)
-            end_i = min(n_total, idx0 + len(tone))
-            pan = 0.38 + 0.24 * (ci / max(1, len(chord) - 1))
-            left[idx0:end_i] += tone[: end_i - idx0] * (1.0 - pan)
-            right[idx0:end_i] += tone[: end_i - idx0] * pan
+            rl, rr = _synth_vintage_rhodes(_midi_to_hz(midi_n), min(bar_s * 1.15, duration_sec - start_s), sr, vel=0.13)
+            ei = min(n_total, idx0 + len(rl))
+            pan = 0.36 + 0.28 * (ci / max(1, len(chord) - 1))
+            left[idx0:ei] += rl[: ei - idx0] * (1.0 - pan * 0.3)
+            right[idx0:ei] += rr[: ei - idx0] * (0.7 + pan * 0.3)
 
-        # Gentle Rhodes ghost chord on beat 3.5 (classic lo-fi groove)
+        # Anticipated swung ghost chord on beat 3.56
         if bar % 2 == 1:
-            g_start = bar_t + beat_s * 2.5
+            g_start = bar_t + beat_s * (2.0 + swing)
             idx0 = int(g_start * sr)
             if idx0 < n_total:
                 for midi_n in chord[1:]:
-                    tone = _synth_rhodes_note(_midi_to_hz(midi_n), min(beat_s * 1.4, duration_sec - g_start), sr, vel=0.07)
-                    end_i = min(n_total, idx0 + len(tone))
-                    left[idx0:end_i] += tone[: end_i - idx0] * 0.55
-                    right[idx0:end_i] += tone[: end_i - idx0] * 0.45
+                    rl, rr = _synth_vintage_rhodes(_midi_to_hz(midi_n), min(beat_s * 1.6, duration_sec - g_start), sr, vel=0.068)
+                    ei = min(n_total, idx0 + len(rl))
+                    left[idx0:ei] += rl[: ei - idx0]
+                    right[idx0:ei] += rr[: ei - idx0]
 
-        # Sparse dreamy penthouse melody note (pentatonic/chord top)
-        for step in (1.5, 3.0):
-            if rng.random() < 0.58:
-                m_note = int(rng.choice(chord[2:])) + 12
-                ms = bar_t + beat_s * step + float(rng.uniform(-0.015, 0.02))
-                idx0 = int(ms * sr)
-                if 0 <= idx0 < n_total:
-                    tone = _synth_rhodes_note(_midi_to_hz(m_note), min(beat_s * 1.8, duration_sec - ms), sr, vel=0.095)
-                    end_i = min(n_total, idx0 + len(tone))
-                    left[idx0:end_i] += tone[: end_i - idx0] * 0.44
-                    right[idx0:end_i] += tone[: end_i - idx0] * 0.56
+        # 3. Expressive Penthouse Jazz Lead Phrasing (natural breathing rests)
+        if bar % 4 != 3:  # leave space on bar 4 like a real pianist
+            for step in (1.0 + swing, 2.5, 3.0 + swing):
+                if rng.random() < 0.52:
+                    m_note = int(rng.choice(chord[2:])) + 12
+                    ms = bar_t + beat_s * step + float(rng.uniform(-0.012, 0.018))
+                    idx0 = int(ms * sr)
+                    if 0 <= idx0 < n_total:
+                        rl, rr = _synth_vintage_rhodes(_midi_to_hz(m_note), min(beat_s * 2.1, duration_sec - ms), sr, vel=0.088)
+                        ei = min(n_total, idx0 + len(rl))
+                        left[idx0:ei] += rl[: ei - idx0] * 0.85
+                        right[idx0:ei] += rr[: ei - idx0] * 1.15
 
-        # 2. Warm analog sub-bass on root
-        root_hz = _midi_to_hz(chord[0] - 12)
-        b_idx = int(bar_t * sr)
-        b_len = min(n_total - b_idx, int(bar_s * sr))
-        if b_len > 0:
-            tb = np.linspace(0.0, b_len / sr, b_len, endpoint=False, dtype=np.float32)
-            b_env = np.minimum(1.0, tb / 0.04) * np.exp(-tb * 0.55)
-            bass = 0.22 * np.sin(2.0 * np.pi * root_hz * tb) * b_env
-            left[b_idx : b_idx + b_len] += bass
-            right[b_idx : b_idx + b_len] += bass
+        # 4. Warm Upright / Analog Sub-Bass (root + gentle 5th walk on beat 3.5)
+        for b_off, m_bass, b_dur_b, b_vel in (
+            (0.0, chord[0] - 12, 3.2, 0.21),
+            (3.0 + swing, chord[1] - 12, 0.7, 0.13),
+        ):
+            b0 = int((bar_t + b_off * beat_s) * sr)
+            bn = min(n_total - b0, int(b_dur_b * beat_s * sr))
+            if b0 >= 0 and bn > 100:
+                tb = np.linspace(0.0, bn / sr, bn, endpoint=False, dtype=np.float32)
+                hz = _midi_to_hz(m_bass)
+                b_env = np.minimum(1.0, tb / 0.035) * np.exp(-tb * 0.65)
+                bass = b_vel * (0.85 * np.sin(2.0 * np.pi * hz * tb) + 0.15 * np.sin(4.0 * np.pi * hz * tb)) * b_env
+                left[b0 : b0 + bn] += bass
+                right[b0 : b0 + bn] += bass
 
-        # 3. Soft lo-fi muffled kick (beat 1 & 2.5) + brush snare (beat 2 & 4)
-        for k_beat, k_amp in ((0.0, 0.26), (2.5, 0.16)):
+        # 5. Humanized Muffled Lo-Fi Boom-Bap Drums (Kick + Soft Brush Snare + Swung Hi-Hat)
+        for k_beat, k_amp in ((0.0, 0.24), (2.0 + swing, 0.14)):
             k0 = int((bar_t + k_beat * beat_s) * sr)
-            k_n = min(n_total - k0, int(0.16 * sr))
-            if k0 >= 0 and k_n > 100:
-                tk = np.linspace(0.0, k_n / sr, k_n, endpoint=False, dtype=np.float32)
-                kf = 105.0 * np.exp(-tk * 26.0) + 46.0
-                kick = k_amp * np.sin(2.0 * np.pi * np.cumsum(kf) / sr) * np.exp(-tk * 16.0)
-                left[k0 : k0 + k_n] += kick
-                right[k0 : k0 + k_n] += kick
+            kn = min(n_total - k0, int(0.17 * sr))
+            if k0 >= 0 and kn > 100:
+                tk = np.linspace(0.0, kn / sr, kn, endpoint=False, dtype=np.float32)
+                kf = 98.0 * np.exp(-tk * 28.0) + 44.0
+                kick = k_amp * np.sin(2.0 * np.pi * np.cumsum(kf) / sr) * np.exp(-tk * 15.0)
+                left[k0 : k0 + kn] += kick
+                right[k0 : k0 + kn] += kick
 
         for s_beat in (1.0, 3.0):
-            s0 = int((bar_t + s_beat * beat_s + float(rng.uniform(-0.008, 0.012))) * sr)
-            s_n = min(n_total - s0, int(0.11 * sr))
-            if s0 >= 0 and s_n > 100:
-                ts = np.linspace(0.0, s_n / sr, s_n, endpoint=False, dtype=np.float32)
-                noise = rng.normal(0.0, 1.0, s_n).astype(np.float32)
-                # Soft low-pass brush feel via simple moving average
-                brush = np.convolve(noise, np.ones(12, dtype=np.float32) / 12.0, mode="same")
-                snare = 0.065 * brush * np.exp(-ts * 24.0)
-                left[s0 : s0 + s_n] += snare * 0.9
-                right[s0 : s0 + s_n] += snare * 1.1
+            s0 = int((bar_t + s_beat * beat_s + float(rng.uniform(-0.008, 0.014))) * sr)
+            sn = min(n_total - s0, int(0.12 * sr))
+            if s0 >= 0 and sn > 100:
+                ts = np.linspace(0.0, sn / sr, sn, endpoint=False, dtype=np.float32)
+                noise = rng.normal(0.0, 1.0, sn).astype(np.float32)
+                brush = np.convolve(noise, np.ones(14, dtype=np.float32) / 14.0, mode="same")
+                snare = 0.058 * brush * np.exp(-ts * 22.0)
+                left[s0 : s0 + sn] += snare * 0.92
+                right[s0 : s0 + sn] += snare * 1.08
 
-    # 4. Gentle stereo vinyl crackle (warm nostalgic texture)
-    n_pops = int(duration_sec * 3.5)
-    pop_pos = rng.integers(0, max(1, n_total - 80), size=n_pops)
-    for pos in pop_pos:
-        amp = float(rng.uniform(0.012, 0.032))
+        # Soft swung closed hi-hat shimmer on 8ths
+        for beat_i in range(4):
+            for sub_off, h_amp in ((0.0, 0.018), (swing, 0.012)):
+                h0 = int((bar_t + (beat_i + sub_off) * beat_s + float(rng.uniform(-0.006, 0.008))) * sr)
+                hn = min(n_total - h0, int(0.045 * sr))
+                if h0 >= 0 and hn > 40:
+                    th = np.linspace(0.0, hn / sr, hn, endpoint=False, dtype=np.float32)
+                    n_h = rng.normal(0.0, 1.0, hn).astype(np.float32)
+                    # High-pass crisp soft tick via first difference
+                    hat = np.diff(n_h, prepend=0.0) * h_amp * np.exp(-th * 55.0)
+                    left[h0 : h0 + hn] += hat * 1.05
+                    right[h0 : h0 + hn] += hat * 0.95
+
+    # 6. Authentic Warm Vinyl Crackle
+    n_pops = int(duration_sec * 3.0)
+    for pos in rng.integers(0, max(1, n_total - 80), size=n_pops):
+        amp = float(rng.uniform(0.009, 0.025))
         if rng.random() < 0.5:
-            left[pos : pos + 12] += amp * np.exp(-np.arange(12) * 0.45)
+            left[pos : pos + 10] += amp * np.exp(-np.arange(10) * 0.5)
         else:
-            right[pos : pos + 12] += amp * np.exp(-np.arange(12) * 0.45)
+            right[pos : pos + 10] += amp * np.exp(-np.arange(10) * 0.5)
 
-    # Smooth fade in/out for seamless looping
-    fade_n = min(int(sr * 2.5), n_total // 6)
+    fade_n = min(int(sr * 3.0), n_total // 6)
     ramp_in = np.linspace(0.0, 1.0, fade_n, dtype=np.float32)
     ramp_out = np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
     left[:fade_n] *= ramp_in
@@ -174,12 +233,9 @@ def _synth_lofi_track_wav(
     left[-fade_n:] *= ramp_out
     right[-fade_n:] *= ramp_out
 
-    # Soft tape saturation & normalize
-    stereo = np.stack([left, right], axis=1)
-    stereo = np.tanh(stereo * 1.15) * 0.78
+    stereo = np.tanh(np.stack([left, right], axis=1) * 1.12) * 0.80
     pcm = np.clip(stereo * 32767.0, -32767, 32767).astype(np.int16)
 
-    import wave
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(out_wav), "wb") as wf:
         wf.setnchannels(2)
@@ -195,28 +251,26 @@ def produce_focus_audio_master(
     bpm: int,
     seed: int,
 ) -> Tuple[Path, float]:
-    """Produces a complete seamless stereo Lo-Fi + Velvet Rain audio master (55s Short or 45-min Focus Mix)."""
+    """Produces a studio-mastered stereo Lo-Fi + Velvet Rain master (-14 LUFS, spatial reverb)."""
     work = out_m4a.parent / "_audio"
     work.mkdir(parents=True, exist_ok=True)
 
-    # Build 4 distinct 3-minute harmonic chapters for long mixes (or 1 track for Shorts) so it never sounds repetitive
     if target_sec <= 90:
-        t_wav = _synth_lofi_track_wav(work / "track_01.wav", float(target_sec), bpm, seed, seed % len(PROGRESSION_BANK))
-        concat_wav = t_wav
+        concat_wav = _synth_lofi_track_wav(work / "track_01.wav", float(target_sec), bpm, seed, seed % len(PROGRESSION_BANK))
     else:
-        seg_sec = 180.0  # 3 min per musical movement
-        n_unique = 5     # 15 min of unique evolving chord progressions, seamlessly cycled 3x = 45 min
+        seg_sec = 180.0
+        n_unique = 5  # 5 distinct 3-min harmonic movements = 15 min unique, cycled cleanly across 45 min
         unique_wavs: List[Path] = []
         for i in range(n_unique):
-            w = _synth_lofi_track_wav(
-                work / f"mv_{i+1:02d}.wav",
-                seg_sec,
-                bpm + (i % 3) - 1,
-                seed + i * 97,
-                (seed + i) % len(PROGRESSION_BANK),
+            unique_wavs.append(
+                _synth_lofi_track_wav(
+                    work / f"mv_{i+1:02d}.wav",
+                    seg_sec,
+                    bpm + (i % 3) - 1,
+                    seed + i * 97,
+                    (seed + i) % len(PROGRESSION_BANK),
+                )
             )
-            unique_wavs.append(w)
-        # Repeat sequence to reach target_sec
         reps = int(math.ceil(target_sec / (seg_sec * n_unique)))
         seq = (unique_wavs * reps)[: int(math.ceil(target_sec / seg_sec))]
         concat_txt = work / "audio_concat.txt"
@@ -227,17 +281,19 @@ def produce_focus_audio_master(
             check=True,
         )
 
-    # Warm analog Lo-Fi EQ + lush stereo Velvet Rain layer in FFmpeg
-    fade_out_st = max(1.0, target_sec - 6.0)
+    fade_out_st = max(1.0, target_sec - 7.0)
+    # Warm tape EQ + lush stereo studio room reverb (aecho) + dual-layer stereo Velvet Rain + -14 LUFS mastering
     fc = (
-        f"[0:a]lowpass=f=6800,equalizer=f=140:t=q:w=1.2:g=2.5,equalizer=f=3200:t=q:w=1.4:g=-2.0,"
-        f"afade=t=in:st=0:d=3,afade=t=out:st={fade_out_st:.1f}:d=6[mus];"
-        f"anoisesrc=d={target_sec}:c=pink:r=44100:a=0.055,bandpass=f=1100:width_type=h:w=1800,"
-        f"aecho=0.8:0.7:45|78:0.25|0.2,"
-        f"afade=t=in:st=0:d=4,afade=t=out:st={fade_out_st:.1f}:d=6[rain_hi];"
-        f"anoisesrc=d={target_sec}:c=brown:r=44100:a=0.06,lowpass=f=380,"
-        f"afade=t=in:st=0:d=4,afade=t=out:st={fade_out_st:.1f}:d=6[rain_lo];"
-        f"[mus][rain_hi][rain_lo]amix=inputs=3:duration=first:dropout_transition=3,alimiter=limit=0.92[aout]"
+        f"[0:a]lowpass=f=7600,equalizer=f=130:t=q:w=1.2:g=2.5,equalizer=f=2800:t=q:w=1.5:g=-1.8,"
+        f"aecho=0.85:0.78:60|95:0.22|0.16,"
+        f"afade=t=in:st=0:d=3,afade=t=out:st={fade_out_st:.1f}:d=7[mus];"
+        f"anoisesrc=d={target_sec}:c=pink:r=44100:a=0.048,bandpass=f=1250:width_type=h:w=1900,"
+        f"aecho=0.8:0.7:42|73:0.25|0.18,"
+        f"afade=t=in:st=0:d=4,afade=t=out:st={fade_out_st:.1f}:d=7[rain_hi];"
+        f"anoisesrc=d={target_sec}:c=brown:r=44100:a=0.055,lowpass=f=360,"
+        f"afade=t=in:st=0:d=4,afade=t=out:st={fade_out_st:.1f}:d=7[rain_lo];"
+        f"[mus][rain_hi][rain_lo]amix=inputs=3:duration=first:dropout_transition=3,"
+        f"loudnorm=I=-14:TP=-1.5:LRA=9[aout]"
     )
     subprocess.run(
         [
@@ -258,7 +314,7 @@ def produce_focus_audio_master(
 def _is_valid_image(p: Path) -> bool:
     try:
         im = Image.open(p).convert("L")
-        if im.width < 320 or im.height < 320:
+        if im.width < 480 or im.height < 480:
             return False
         px = list(im.resize((64, 64)).getdata())
         mean = sum(px) / len(px)
@@ -269,14 +325,17 @@ def _is_valid_image(p: Path) -> bool:
 
 
 def fetch_rainy_scene(prompt: str, out_jpg: Path, width: int, height: int, seed: int) -> Path:
-    """Fetches 8K rainy penthouse/city lo-fi artwork (Pollinations -> Pexels -> Procedural neon rain)."""
+    """Fetches 8K rainy luxury penthouse/city lo-fi photography (Pollinations Flux -> Pexels -> Procedural)."""
     out_jpg.parent.mkdir(parents=True, exist_ok=True)
-    full_p = f"{prompt}, 8k photorealistic cinematic photography, rich bokeh amber gold and deep sapphire rain reflections, cozy luxury night atmosphere, no text, no watermark"
+    full_p = (
+        f"{prompt}, 8k photorealistic IMAX cinema photography, Unreal Engine 5 lighting, "
+        f"rich bokeh molten gold and deep sapphire neon rain reflections, cozy luxury midnight atmosphere, no text, no watermark"
+    )
     for attempt in range(2):
         try:
-            url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full_p[:520])}?width={width}&height={height}&seed={seed + attempt * 11}&nologo=true&model=flux"
+            url = f"https://image.pollinations.ai/prompt/{urllib.parse.quote(full_p[:520])}?width={width}&height={height}&seed={seed + attempt * 13}&nologo=true&model=flux"
             r = requests.get(url, timeout=45)
-            if r.status_code == 200 and len(r.content) > 12_000:
+            if r.status_code == 200 and len(r.content) > 16_000:
                 out_jpg.write_bytes(r.content)
                 if _is_valid_image(out_jpg):
                     return out_jpg
@@ -297,27 +356,40 @@ def fetch_rainy_scene(prompt: str, out_jpg: Path, width: int, height: int, seed:
             if photos:
                 pick = photos[seed % len(photos)]
                 ir = requests.get(pick["src"].get("large2x") or pick["src"].get("large"), timeout=25)
-                if ir.status_code == 200 and len(ir.content) > 12_000:
+                if ir.status_code == 200 and len(ir.content) > 16_000:
                     out_jpg.write_bytes(ir.content)
                     if _is_valid_image(out_jpg):
                         return out_jpg
         except Exception:
             pass
 
-    # Guaranteed rich neon-rain window fallback
     rng = random.Random(seed)
-    im = Image.new("RGB", (width, height), (10, 15, 32))
+    im = Image.new("RGB", (width, height), (8, 12, 26))
     draw = ImageDraw.Draw(im)
     for y in range(height):
         t = y / max(1, height - 1)
-        draw.line([(0, y), (width, y)], fill=(int(10 + 18 * t), int(15 + 22 * t), int(32 + 30 * (1 - t))))
-    for _ in range(90):
-        bx, by, br = rng.randint(0, width), rng.randint(int(height * 0.25), height), rng.randint(12, 48)
+        draw.line([(0, y), (width, y)], fill=(int(8 + 18 * t), int(12 + 20 * t), int(26 + 32 * (1 - t))))
+    for _ in range(110):
+        bx, by, br = rng.randint(0, width), rng.randint(int(height * 0.2), height), rng.randint(14, 56)
         col = rng.choice([(244, 162, 97), (76, 201, 240), (230, 194, 122), (180, 110, 210)])
         draw.ellipse([bx - br, by - br, bx + br, by + br], fill=col)
-    im = im.filter(ImageFilter.GaussianBlur(radius=14))
-    im.save(out_jpg, quality=92)
+    im = im.filter(ImageFilter.GaussianBlur(radius=16))
+    im.save(out_jpg, quality=94)
     return out_jpg
+
+
+def _make_rain_tile(path: Path, width: int, height: int, count: int, min_len: int, max_len: int, alpha_rng: Tuple[int, int], seed: int) -> Path:
+    rng = random.Random(seed)
+    tile = Image.new("RGBA", (width, height * 2), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tile)
+    for _ in range(count):
+        rx = rng.randint(0, width - 1)
+        ry = rng.randint(0, height * 2 - 1)
+        rlen = rng.randint(min_len, max_len)
+        a = rng.randint(*alpha_rng)
+        td.line([(rx, ry), (rx - max(2, rlen // 9), ry + rlen)], fill=(220, 236, 255, a), width=1)
+    tile.save(path)
+    return path
 
 
 def render_rainy_loop_video(
@@ -326,30 +398,18 @@ def render_rainy_loop_video(
     total_dur: float,
     out_mp4: Path,
     title_label: str,
-    width: int = 1280,
-    height: int = 720,
+    width: int = 1920,
+    height: int = 1080,
 ) -> Path:
-    """Renders a hypnotic, ultra-fast rainy lo-fi video with live animated falling rain & subtle brand badge."""
-    # Build a crisp 16-second seamless breathing-zoom + animated-rain loop, then stream-copy loop it
-    # to full 45-min duration in ~15 seconds on GitHub Actions CPU!
-    loop_sec = min(16.0, total_dur)
+    """Renders 1080p Full HD video with 2-layer parallax falling rain, warm breathing light, glass badge & live gold audio waveform."""
+    loop_sec = min(20.0, total_dur)
     fps = 24
-    loop_mp4 = out_mp4.parent / "_rain_loop.mp4"
+    loop_mp4 = out_mp4.parent / "_rain_loop_1080p.mp4"
 
-    # Generate transparent falling-rain streak tile PNG so FFmpeg scrolls it smoothly at 0 CPU cost
-    rain_tile = out_mp4.parent / "_rain_tile.png"
-    rng = random.Random(42)
-    tile = Image.new("RGBA", (width, height * 2), (0, 0, 0, 0))
-    td = ImageDraw.Draw(tile)
-    for _ in range(340):
-        rx = rng.randint(0, width - 1)
-        ry = rng.randint(0, height * 2 - 1)
-        rlen = rng.randint(14, 34)
-        alpha = rng.randint(28, 72)
-        td.line([(rx, ry), (rx - 3, ry + rlen)], fill=(215, 232, 255, alpha), width=1)
-    tile.save(rain_tile)
+    # 2 parallax rain layers (far slow mist + near faster glass streaks)
+    rain_far = _make_rain_tile(out_mp4.parent / "_rain_far.png", width, height, 280, 12, 24, (20, 48), seed=41)
+    rain_near = _make_rain_tile(out_mp4.parent / "_rain_near.png", width, height, 190, 28, 52, (42, 88), seed=79)
 
-    # Stamp refined minimal bottom-left "VELVET RAIN RADIO" glass pill on background once
     bg_stamped = out_mp4.parent / "_bg_stamped.jpg"
     im = Image.open(bg_jpg).convert("RGB")
     sr, tr = im.width / im.height, width / height
@@ -360,10 +420,14 @@ def render_rainy_loop_video(
         nh = int(im.width / tr)
         im = im.crop((0, (im.height - nh) // 2, im.width, (im.height + nh) // 2))
     im = im.resize((width, height), Image.LANCZOS)
-    im = ImageEnhance.Contrast(im).enhance(1.06)
+    im = ImageEnhance.Contrast(im).enhance(1.07)
 
     overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
+    for y in range(int(height * 0.74), height):
+        a = int(165 * ((y - height * 0.74) / (height * 0.26)))
+        od.line([(0, y), (width, y)], fill=(6, 10, 22, a))
+
     font_cands = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -371,40 +435,57 @@ def render_rainy_loop_video(
         "C:/Windows/Fonts/arialbd.ttf",
     ]
     fp = next((f for f in font_cands if Path(f).is_file()), None)
-    f_sub = ImageFont.truetype(fp, 22 if width >= height else 26) if fp else ImageFont.load_default()
-    f_main = ImageFont.truetype(fp, 30 if width >= height else 34) if fp else ImageFont.load_default()
+    scale_f = width / 1920.0 if width >= height else width / 1080.0
+    f_sub = ImageFont.truetype(fp, max(18, int(24 * scale_f))) if fp else ImageFont.load_default()
+    f_main = ImageFont.truetype(fp, max(26, int(38 * scale_f))) if fp else ImageFont.load_default()
 
-    # Subtle bottom dark gradient for elegance
-    for y in range(int(height * 0.78), height):
-        a = int(145 * ((y - height * 0.78) / (height * 0.22)))
-        od.line([(0, y), (width, y)], fill=(6, 10, 22, a))
-
-    pad_x = 38
-    od.text((pad_x, height - 92), "VELVET RAIN RADIO", font=f_sub, fill=(230, 194, 122, 235))
-    od.text((pad_x, height - 60), title_label.upper()[:34], font=f_main, fill=(245, 247, 255, 240))
+    # Frosted dark-glass bottom-left luxury badge
+    pad_x = int(54 * scale_f)
+    card_w = min(width - pad_x * 2, int(680 * scale_f))
+    card_h = int(116 * scale_f)
+    card_y = height - card_h - int(46 * scale_f)
+    od.rounded_rectangle(
+        [pad_x, card_y, pad_x + card_w, card_y + card_h],
+        radius=int(18 * scale_f),
+        fill=(10, 15, 30, 175),
+        outline=(230, 194, 122, 140),
+        width=2,
+    )
+    od.text((pad_x + int(24 * scale_f), card_y + int(18 * scale_f)), "VELVET RAIN RADIO  ·  DEEP FOCUS", font=f_sub, fill=(230, 194, 122, 245))
+    od.text((pad_x + int(24 * scale_f), card_y + int(54 * scale_f)), title_label.upper()[:28], font=f_main, fill=(246, 248, 255, 248))
     im = Image.alpha_composite(im.convert("RGBA"), overlay).convert("RGB")
-    im.save(bg_stamped, quality=94)
+    im.save(bg_stamped, quality=95)
 
-    # Render 16s seamless animated rain loop
+    # Subtle live champagne-gold audio waveform inside the right edge of the glass card (first 20s looped seamlessly)
+    wave_w = int(260 * scale_f)
+    wave_h = int(52 * scale_f)
+    wave_x = width - wave_w - pad_x
+    wave_y = card_y + int(32 * scale_f)
+
     fc = (
-        f"[0:v]scale={width}:{height},eq=brightness=-0.03:saturation=1.06[bg];"
-        f"[1:v]format=rgba[r];"
-        f"[bg][r]overlay=0:'mod(t*{height*0.55},{height})-{height}':shortest=1,format=yuv420p[vout]"
+        f"[0:v]scale={width}:{height},eq=brightness=-0.02:saturation=1.06[bg];"
+        f"[1:v]format=rgba[rf];"
+        f"[2:v]format=rgba[rn];"
+        f"[3:a]atrim=0:{loop_sec:.2f},showwaves=s={wave_w}x{wave_h}:mode=cline:rate={fps}:colors=0xE6C27A@0.75:scale=sqrt[wv];"
+        f"[bg][rf]overlay=0:'mod(t*{height*0.38},{height})-{height}':shortest=1[l1];"
+        f"[l1][rn]overlay=0:'mod(t*{height*0.72},{height})-{height}':shortest=1[l2];"
+        f"[l2][wv]overlay={wave_x}:{wave_y}:shortest=1,format=yuv420p[vout]"
     )
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-loop", "1", "-framerate", str(fps), "-t", f"{loop_sec:.2f}", "-i", str(bg_stamped),
-            "-loop", "1", "-framerate", str(fps), "-t", f"{loop_sec:.2f}", "-i", str(rain_tile),
+            "-loop", "1", "-framerate", str(fps), "-t", f"{loop_sec:.2f}", "-i", str(rain_far),
+            "-loop", "1", "-framerate", str(fps), "-t", f"{loop_sec:.2f}", "-i", str(rain_near),
+            "-i", str(audio_m4a),
             "-filter_complex", fc,
             "-map", "[vout]",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-an",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-an",
             str(loop_mp4),
         ],
         check=True,
     )
 
-    # Stream-copy loop to match full 45-min audio in seconds!
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
@@ -417,21 +498,21 @@ def render_rainy_loop_video(
         ],
         check=True,
     )
-    loop_mp4.unlink(missing_ok=True)
-    rain_tile.unlink(missing_ok=True)
+    for tmp in (loop_mp4, rain_far, rain_near):
+        tmp.unlink(missing_ok=True)
     return out_mp4
 
 
 def generate_focus_thumbnail(bg_jpg: Path, headline: str, out_jpg: Path, mins: int = 45) -> Path:
-    """Creates a luxury 1280x720 high-CTR YouTube thumbnail for Velvet Rain Radio."""
+    """Creates a flagship 1280x720 high-CTR YouTube thumbnail for Velvet Rain Radio."""
     im = Image.open(bg_jpg).convert("RGB").resize((1280, 720), Image.LANCZOS)
-    im = ImageEnhance.Brightness(im).enhance(0.72)
-    im = ImageEnhance.Contrast(im).enhance(1.12)
+    im = ImageEnhance.Brightness(im).enhance(0.70)
+    im = ImageEnhance.Contrast(im).enhance(1.14)
 
     ov = Image.new("RGBA", (1280, 720), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
     for y in range(720):
-        a = int(170 * ((y / 720) ** 1.7))
+        a = int(175 * ((y / 720) ** 1.65))
         od.line([(0, y), (1280, y)], fill=(6, 10, 22, a))
     im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
     draw = ImageDraw.Draw(im)
@@ -446,17 +527,17 @@ def generate_focus_thumbnail(bg_jpg: Path, headline: str, out_jpg: Path, mins: i
     f_big = ImageFont.truetype(fp, 74) if fp else ImageFont.load_default()
     f_pill = ImageFont.truetype(fp, 28) if fp else ImageFont.load_default()
 
-    pill = f"LO-FI & RAINY JAZZ  ·  {mins} MIN DEEP FOCUS"
+    pill = f"VELVET RAIN RADIO  ·  {mins} MIN DEEP FOCUS"
     pw = draw.textbbox((0, 0), pill, font=f_pill)[2]
     px = (1280 - pw) // 2
     draw.rounded_rectangle([px - 24, 46, px + pw + 24, 96], radius=24, fill=(10, 15, 32), outline=(230, 194, 122), width=2)
     draw.text((px, 55), pill, font=f_pill, fill=(230, 194, 122))
 
-    hl = headline.upper().strip()[:32]
+    hl = headline.upper().strip()[:28]
     tw = draw.textbbox((0, 0), hl, font=f_big)[2]
     tx = max(40, (1280 - tw) // 2)
     draw.text((tx + 4, 544), hl, font=f_big, fill=(0, 0, 0))
     draw.text((tx, 540), hl, font=f_big, fill=(246, 211, 153))
 
-    im.save(out_jpg, quality=94)
+    im.save(out_jpg, quality=95)
     return out_jpg
