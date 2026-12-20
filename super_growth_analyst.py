@@ -69,7 +69,7 @@ def _gemini_optimize(payload: Dict[str, Any]) -> Dict[str, Any]:
         f'{{"winning_title_formulas": ["3 fórmulas"], "thumbnail_guidelines": ["3 reglas CTR"], '
         f'"recommended_hashtags": ["#LofiHipHop", "#RainyJazz", "#StudyMusic", "#DeepFocus", "#VelvetRainRadio"], '
         f'"topics_to_double_down": ["3 vibes ganadores"], "angles_to_avoid": ["2 ángulos débiles"], '
-        f'"daily_action_summary": "1 frase corta (máx 140 chars) en español"}}'
+        f'"estimated_monetization_date": "Mes y año aprox. para monetizar según ritmo actual y nicho (ej. Ago–Oct 2027)", "estimated_monthly_usd": "Ingreso mensual estimado en USD al monetizar según nicho/idioma/RPM y tendencia (ej. $400–$1,100 USD/mes)", "daily_action_summary": "1 frase corta (máx 140 chars) en español"}}'
     )
     for model_id in ("gemini-flash-latest", "gemini-flash-lite-latest"):
         for key in keys:
@@ -141,6 +141,7 @@ def main() -> None:
             f"{CHANNEL_EMOJI} *REPORTE DIARIO — {CHANNEL_LABEL}*\n"
             f"👥 Subs: *{subs:,}* ({d_subs:+d}) | 👁️ Vistas: *{total_views:,}* ({d_views:+d}) | 🎬 Videos: *{vid_count}*{v2_txt}\n\n"
             f"🏆 *Top Videos:*\n{top_txt}\n\n"
+            f"💰 *Monetización est.:* {ai.get('estimated_monetization_date', 'Evaluando...')} | 💵 *Ingreso mensual:* {ai.get('estimated_monthly_usd', 'Calculando...')}\n"
             f"🤖 *Mejora IA aplicada hoy:*\n_{ai.get('daily_action_summary', 'Monitoreo global activo.')}_\n"
             f"🏷️ {' '.join(ai.get('recommended_hashtags', [])[:5])}"
         )
