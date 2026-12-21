@@ -1,0 +1,71 @@
+{
+  "updated_at": "2026-12-21T01:05:30",
+  "channel": "VELVET RAIN RADIO",
+  "subscribers": 0,
+  "delta_subs": 0,
+  "total_views": 0,
+  "delta_views": 0,
+  "video_count": 3,
+  "top_videos": [
+    {
+      "id": "g4j-rzWRA4M",
+      "title": "Nordic Rain Cabin — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "views": 5,
+      "likes": 0,
+      "score": 5
+    },
+    {
+      "id": "s0Ib09EhE58",
+      "title": "Kyoto Midnight Rain — Tranquil Lo-Fi Piano & Warm Vinyl Crackle [45 Min]",
+      "views": 3,
+      "likes": 0,
+      "score": 3
+    },
+    {
+      "id": "KlahGBA9jSU",
+      "title": "Brooklyn Rain Cafe — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "views": 1,
+      "likes": 0,
+      "score": 1
+    }
+  ],
+  "analytics_v2": {
+    "available": false,
+    "countries": [],
+    "traffic_sources": [],
+    "avg_retention_pct": null,
+    "watch_hours_28d": null,
+    "subs_gained_28d": null
+  },
+  "ai_recommendations": {
+    "winning_title_formulas": [
+      "[Ciudad/Lugar] [Condición Climática] — [Género Instrumental] & [Elemento Sensorial] [[Duración]]",
+      "[Escenario Cómino] — [Tipo de Música] 🌧️🎧 #Lofi #Shorts",
+      "[Atmósfera] [Elemento Atmosférico] — Cozy Instrumental Lo-Fi & Warm Vinyl Crackle"
+    ],
+    "thumbnail_guidelines": [
+      "Usar paletas de colores nocturnas o atardeceres con iluminación de neón o cálida y efecto de lluvia en la ventana.",
+      "Incluir elementos en movimiento sutil en bucle (cinemagraphs) de café humeante o gotas cayendo.",
+      "Mantener el texto mínimo o nulo; la estética acogedora debe impulsar el CTR por sí sola."
+    ],
+    "recommended_hashtags": [
+      "#LofiHipHop",
+      "#RainyJazz",
+      "#StudyMusic",
+      "#DeepFocus",
+      "#VelvetRainRadio"
+    ],
+    "topics_to_double_down": [
+      "Cabinas y refugios nórdicos lluviosos para relajación profunda",
+      "Paseos nocturnos y cafeterías en ciudades globales con jazz y vinilo",
+      "Sesiones largas de 45 minutos enfocadas en productividad y estudio sin interrupciones"
+    ],
+    "angles_to_avoid": [
+      "Títulos genéricos sin una ubicación o atmósfera específica que genere inmersión",
+      "Videos cortos sin gancho visual claro en los primeros dos segundos de reproducción"
+    ],
+    "estimated_monetization_date": "Junio–Agosto 2026",
+    "estimated_monthly_usd": "$200–$600 USD/mes",
+    "daily_action_summary": "Publica 1 short diario de atmósfera lluviosa y programa una sesión larga semanal para retención."
+  }
+}
