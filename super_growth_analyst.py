@@ -190,7 +190,7 @@ def main() -> None:
             f"🤖 *Mejora IA aplicada hoy:*\n_{ai.get('daily_action_summary', 'Monitoreo global activo.')}_\n"
             f"🏷️ {' '.join(ai.get('recommended_hashtags', [])[:5])}"
         )
-        requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": cid, "text": msg, "parse_mode": "Markdown"}, timeout=25)
+        (_r := requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": cid, "text": msg, "parse_mode": "Markdown"}, timeout=25)).status_code != 200 and requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": cid, "text": msg.replace("*", "").replace("_", "")}, timeout=25)
     logger.info("✨ Super Analista %s OK: subs=%d views=%d", CHANNEL_LABEL, subs, total_views)
 
 
