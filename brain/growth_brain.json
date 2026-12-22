@@ -1,52 +1,53 @@
 {
-  "updated_at": "2026-12-21T01:05:30",
+  "updated_at": "2026-12-22T01:07:27",
   "channel": "VELVET RAIN RADIO",
   "subscribers": 0,
   "delta_subs": 0,
-  "total_views": 0,
-  "delta_views": 0,
-  "video_count": 3,
+  "total_views": 11,
+  "delta_views": 11,
+  "video_count": 5,
   "top_videos": [
+    {
+      "id": "2cTvSyv400g",
+      "title": "3 Am Tokyo Rain — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "views": 6,
+      "likes": 2,
+      "score": 30
+    },
     {
       "id": "g4j-rzWRA4M",
       "title": "Nordic Rain Cabin — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
-      "views": 5,
+      "views": 6,
       "likes": 0,
-      "score": 5
+      "score": 6
     },
     {
       "id": "s0Ib09EhE58",
       "title": "Kyoto Midnight Rain — Tranquil Lo-Fi Piano & Warm Vinyl Crackle [45 Min]",
-      "views": 3,
+      "views": 5,
       "likes": 0,
-      "score": 3
-    },
-    {
-      "id": "KlahGBA9jSU",
-      "title": "Brooklyn Rain Cafe — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
-      "views": 1,
-      "likes": 0,
-      "score": 1
+      "score": 5
     }
   ],
   "analytics_v2": {
-    "available": false,
+    "available": true,
     "countries": [],
     "traffic_sources": [],
-    "avg_retention_pct": null,
-    "watch_hours_28d": null,
-    "subs_gained_28d": null
+    "avg_retention_pct": 0.0,
+    "watch_hours_28d": 0.0,
+    "subs_gained_28d": 0,
+    "views_28d": 0
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Ciudad/Lugar] [Condición Climática] — [Género Instrumental] & [Elemento Sensorial] [[Duración]]",
-      "[Escenario Cómino] — [Tipo de Música] 🌧️🎧 #Lofi #Shorts",
-      "[Atmósfera] [Elemento Atmosférico] — Cozy Instrumental Lo-Fi & Warm Vinyl Crackle"
+      "[Hora Clave + Ciudad Lluviosa] — Cozy Rainy Lo-Fi Beats [Duración / Focus]",
+      "[Ubicación Acogedora] — Rainy Jazz & Lo-Fi Piano to Study/Sleep [Deep Focus]",
+      "[Atmósfera Específica] — Warm Vinyl Crackle & Ambient Lo-Fi [Sesión X Min]"
     ],
     "thumbnail_guidelines": [
-      "Usar paletas de colores nocturnas o atardeceres con iluminación de neón o cálida y efecto de lluvia en la ventana.",
-      "Incluir elementos en movimiento sutil en bucle (cinemagraphs) de café humeante o gotas cayendo.",
-      "Mantener el texto mínimo o nulo; la estética acogedora debe impulsar el CTR por sí sola."
+      "Ventana empañada con gotas en primer plano y contraste nocturno en tonos azul índigo y ámbar cálido.",
+      "Cero texto invasivo; máximo 2 palabras de anclaje (ej. '3:00 AM' o 'DEEP FOCUS') con tipografía minimalista.",
+      "Composición estética anime o render cinemático con punto focal acogedor (escritorio iluminado o interior de cabaña)."
     ],
     "recommended_hashtags": [
       "#LofiHipHop",
@@ -56,16 +57,16 @@
       "#VelvetRainRadio"
     ],
     "topics_to_double_down": [
-      "Cabinas y refugios nórdicos lluviosos para relajación profunda",
-      "Paseos nocturnos y cafeterías en ciudades globales con jazz y vinilo",
-      "Sesiones largas de 45 minutos enfocadas en productividad y estudio sin interrupciones"
+      "Noches de lluvia en metrópolis asiáticas (estética Tokyo Rain genera el mejor engagement inicial).",
+      "Cabañas nórdicas aisladas con tormenta y sonido de estufa/chimenea.",
+      "Sesiones instrumentales de 45 min con piano acústico suave y textura de vinilo para estudio profundo."
     ],
     "angles_to_avoid": [
-      "Títulos genéricos sin una ubicación o atmósfera específica que genere inmersión",
-      "Videos cortos sin gancho visual claro en los primeros dos segundos de reproducción"
+      "Títulos genéricos sin ambientación ni ubicación espacial (ej. 'Lofi Beats Vol. 1').",
+      "Shorts con loops estáticos sin movimiento de lluvia ni gancho inmersivo en los primeros 2 segundos."
     ],
-    "estimated_monetization_date": "Junio–Agosto 2026",
-    "estimated_monthly_usd": "$200–$600 USD/mes",
-    "daily_action_summary": "Publica 1 short diario de atmósfera lluviosa y programa una sesión larga semanal para retención."
+    "estimated_monetization_date": "Nov 2025 – Ene 2026 (manteniendo cadencia de 1 sesión larga semanal y Shorts diarios)",
+    "estimated_monthly_usd": "$300–$850 USD/mes (RPM global Lo-Fi Deep Focus ~$2.50–$4.00 USD)",
+    "daily_action_summary": "Sube 1 Short diario con estética Tokyo/Cabaña y programa una sesión larga de 45 min semanal para acumular horas de reproducción."
   }
 }
