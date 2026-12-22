@@ -48,8 +48,24 @@ def _pick_session(state: Dict[str, Any], forced_title: str = "") -> Dict[str, st
     if forced_title:
         return {"vibe": "custom", "bpm": "75", "key": "Dm9", "title": forced_title, "short_hl": forced_title[:28], "scene": f"Photorealistic rainy luxury midnight penthouse overlooking glowing city lights, {forced_title}"}
     used = {u.lower().strip() for u in state.get("used_titles", [])}
-    fresh = [s for s in FOCUS_SESSIONS if s["title"].lower().strip() not in used]
-    return random.choice(fresh or FOCUS_SESSIONS)
+    fresh = [s for s in FOCUS_SESSIONS if s["title"].lower().strip() not in used] or FOCUS_SESSIONS
+    try:
+        _gb_p = ROOT / "brain" / "growth_brain.json"
+        if _gb_p.is_file():
+            _rec = json.loads(_gb_p.read_text(encoding="utf-8")).get("ai_recommendations") or {}
+            _win = {w.lower() for s in (_rec.get("topics_to_double_down") or []) for w in re.findall(r"[a-zA-Z]{4,}", str(s))}
+            _bad = {w.lower() for s in (_rec.get("angles_to_avoid") or []) for w in re.findall(r"[a-zA-Z]{4,}", str(s))}
+            if _win or _bad:
+                scored = []
+                for item in fresh:
+                    tw = {w.lower() for w in re.findall(r"[a-zA-Z]{4,}", f"{item.get('title','')} {item.get('vibe','')} {item.get('scene','')}")}
+                    scored.append((max(0.2, 1.0 + 2.2 * len(tw & _win) - 0.8 * len(tw & _bad)), item))
+                scored.sort(key=lambda x: x[0], reverse=True)
+                top = scored[:5]
+                return random.choices([x[1] for x in top], weights=[x[0] for x in top], k=1)[0]
+    except Exception:
+        pass
+    return random.choice(fresh)
 
 
 def _upload_to_youtube(
