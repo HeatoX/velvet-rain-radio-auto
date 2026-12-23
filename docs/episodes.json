@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "guid": "velvet-rain-radio-20261223_0047-Welcome_to_Velvet_Rain_R",
+    "title": "Welcome to Velvet Rain Radio — Official Trailer",
+    "description": "Official trailer for Velvet Rain Radio. 45-minute Rainy Jazz and Lo-Fi Deep Focus sessions every week.\n\nYouTube: https://www.youtube.com/@VelvetRainRadio",
+    "pub_date": "Wed, 23 Dec 2026 00:47:07 +0000",
+    "audio_url": "https://github.com/HeatoX/velvet-rain-radio-auto/releases/download/podcast-audio/ep_20261223_0047_Welcome_to_Velvet_Rain_Radio_Official_Trailer.mp3",
+    "byte_size": 317845,
+    "duration_hms": "00:00:22",
+    "youtube_url": "https://www.youtube.com/@VelvetRainRadio"
+  }
+]
