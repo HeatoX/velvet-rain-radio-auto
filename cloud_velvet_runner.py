@@ -200,6 +200,26 @@ def main() -> None:
         if args.upload_youtube and TOKEN_FILE.is_file() and not yt_url:
             raise RuntimeError("Failed uploading 45-min Focus Mix to YouTube.")
         _notify_telegram(yt_title, yt_url, "long", dur / 60.0)
+        try:
+            from music_release_packager import publish_music_release_pack
+            publish_music_release_pack(
+                root_dir=ROOT,
+                source_media=audio_m4a,
+                title=sess["title"],
+                artist="Velvet Rain Radio",
+                genre="Jazz",
+                secondary_genre="Lo-Fi / Instrumental",
+                language="Instrumental",
+                instrumental=True,
+                bpm=bpm,
+                musical_key=str(sess.get("key", "Dm9")),
+                cover_source=thumb_jpg if thumb_jpg.is_file() else None,
+                fallback_logo=ROOT / "assets" / "velvet_cover.jpg",
+                github_repo="HeatoX/velvet-rain-radio-auto",
+                max_duration_sec=210,  # 3:30 radio single optimized for Spotify/Apple Music streams
+            )
+        except Exception as _me:
+            logger.warning("Music release pack hook skipped: %s", _me)
     else:
         target_sec = 55
         audio_m4a, dur = produce_focus_audio_master(out_dir / "short_master.m4a", target_sec, bpm, seed)
