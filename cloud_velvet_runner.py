@@ -220,6 +220,30 @@ def main() -> None:
             )
         except Exception as _me:
             logger.warning("Music release pack hook skipped: %s", _me)
+        try:
+            from podcast_publisher import publish_podcast_episode
+            publish_podcast_episode(
+                root_dir=ROOT,
+                source_media=audio_m4a,
+                title=yt_title,
+                description=yt_desc,
+                duration_sec=dur,
+                youtube_url=yt_url,
+                config={
+                    "slug": "velvet-rain-radio",
+                    "title": "Velvet Rain Radio — Rainy Jazz & Lo-Fi Deep Focus",
+                    "author": "Velvet Rain Radio",
+                    "description": "45-minute uninterrupted sessions of warm Fender Rhodes jazz, cozy lo-fi beats, and stereo rain engineered for deep focus, coding, studying, and late-night calm.",
+                    "category": "Music",
+                    "language": "en-us",
+                    "email": "pablogonzalez1515@gmail.com",
+                    "github_repo": "HeatoX/velvet-rain-radio-auto",
+                    "pages_base": "https://heatox.github.io/velvet-rain-radio-auto",
+                    "website": "https://www.youtube.com/@VelvetRainRadio",
+                },
+            )
+        except Exception as _pe:
+            logger.warning("Podcast hook skipped: %s", _pe)
     else:
         target_sec = 55
         audio_m4a, dur = produce_focus_audio_master(out_dir / "short_master.m4a", target_sec, bpm, seed)
