@@ -225,13 +225,25 @@ def produce_focus_audio_master(out_m4a: Path, target_sec: int, bpm: int, seed: i
             if not t_wav:
                 t_wav = _synth_lofi_fallback_wav(work / f"fb_trk_{i+1:02d}.wav", 180.0, bpm + (i % 3) - 1, seed + i * 97, (seed + i) % len(PROGRESSION_BANK))
             tracks.append(t_wav)
-        # Repeat playlist cleanly to fill 45 min
-        seq = (tracks * 5)
-        concat_txt = work / "audio_concat.txt"
-        concat_txt.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in seq), encoding="utf-8")
+        # Smooth 4.5s DJ acrossfade across all 4 unique AI tracks (zero abrupt cuts!)
+        inputs_a: List[str] = []
+        for trk in tracks:
+            inputs_a += ["-i", str(trk)]
+        fc_a: List[str] = []
+        prev_a = "[0:a]"
+        for i in range(1, len(tracks)):
+            lbl = f"[m{i}]" if i < len(tracks) - 1 else "[mix]"
+            fc_a.append(f"{prev_a}[{i}:a]acrossfade=d=4.5:c1=tri:c2=tri{lbl}")
+            prev_a = lbl
+        unit_4 = work / "unit_4tracks.wav"
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", *inputs_a, "-filter_complex", ";".join(fc_a),
+             "-map", "[mix]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", str(unit_4)],
+            check=True,
+        )
         concat_wav = work / "music_full.wav"
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(concat_txt), "-t", str(target_sec), "-c", "copy", str(concat_wav)],
+            ["ffmpeg", "-y", "-loglevel", "error", "-stream_loop", "4", "-i", str(unit_4), "-t", str(target_sec), "-c", "copy", str(concat_wav)],
             check=True,
         )
 
@@ -261,36 +273,46 @@ def produce_focus_audio_master(out_m4a: Path, target_sec: int, bpm: int, seed: i
     return out_m4a, float(target_sec)
 
 
-def fetch_pexels_cinema_clips(vibe: str, out_dir: Path, width: int, height: int, count: int = 6) -> List[Path]:
-    """Downloads real 1080p HD cinema video clips from Pexels Video API (ZERO watermarks, ZERO blurry static images)."""
+def fetch_pexels_cinema_clips(vibe: str, out_dir: Path, width: int, height: int, count: int = 6, exclude_ids: Optional[List[int]] = None) -> Tuple[List[Path], List[int]]:
+    """Downloads real 1080p HD cinema video clips from Pexels Video API with anti-repetition memory."""
     pexels_key = os.getenv("PEXELS_API_KEY", "").strip()
     if not pexels_key:
         raise RuntimeError("PEXELS_API_KEY required for real HD cinema video footage.")
 
     orient = "landscape" if width >= height else "portrait"
     queries_by_vibe = {
-        "tokyo_lofi": ["tokyo rain night neon", "rain window city night", "cozy coffee rain night"],
-        "cyberpunk_focus": ["cyberpunk neon rain night", "city night rain bokeh", "neon lights rain window"],
-        "paris_cafe": ["rain coffee shop night", "rain window cafe", "paris night rain street"],
-        "kyoto_night": ["rain night garden lantern", "rain drops window night", "japanese night rain"],
-        "london_library": ["rain window dark cozy", "fireplace cozy night", "candlelight books night"],
+        "tokyo_lofi": ["tokyo rain night neon", "rain window city night", "cozy coffee rain night", "neon street rain night", "warm cafe window rain"],
+        "cyberpunk_focus": ["cyberpunk neon rain night", "city night rain bokeh", "neon lights rain window", "night city rain reflections"],
+        "paris_cafe": ["rain coffee shop night", "rain window cafe", "paris night rain street", "warm espresso cafe night"],
+        "kyoto_night": ["rain night garden lantern", "rain drops window night", "japanese night rain", "lantern alley night rain"],
+        "london_library": ["rain window dark cozy", "fireplace cozy night", "candlelight books night", "reading rain window night"],
     }
-    queries = queries_by_vibe.get(vibe, ["rain window night city", "city rain neon night", "cozy coffee rain fireplace"])
+    queries = list(queries_by_vibe.get(vibe, ["rain window night city", "city rain neon night", "cozy coffee rain fireplace", "warm cafe rain night", "vinyl record player cozy"]))
+    random.shuffle(queries)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     clips: List[Path] = []
-    seen_ids = set()
+    used_now: List[int] = []
+    seen_ids = set(int(x) for x in (exclude_ids or []))
 
     for q in queries:
         if len(clips) >= count:
             break
         try:
+            pg = random.randint(1, 4)
             r = requests.get(
                 "https://api.pexels.com/videos/search",
                 headers={"Authorization": pexels_key},
-                params={"query": q, "orientation": orient, "per_page": 12, "size": "medium"},
+                params={"query": q, "orientation": orient, "per_page": 14, "page": pg, "size": "medium"},
                 timeout=25,
             )
+            if r.status_code != 200 or not (r.json().get("videos")):
+                r = requests.get(
+                    "https://api.pexels.com/videos/search",
+                    headers={"Authorization": pexels_key},
+                    params={"query": q, "orientation": orient, "per_page": 14, "page": 1, "size": "medium"},
+                    timeout=25,
+                )
             if r.status_code != 200:
                 continue
             vids = r.json().get("videos") or []
@@ -298,12 +320,11 @@ def fetch_pexels_cinema_clips(vibe: str, out_dir: Path, width: int, height: int,
             for v in vids:
                 if len(clips) >= count:
                     break
-                vid_id = v.get("id")
-                if vid_id in seen_ids or int(v.get("duration", 0)) < 6:
+                vid_id = int(v.get("id") or 0)
+                if not vid_id or vid_id in seen_ids or int(v.get("duration", 0)) < 6:
                     continue
                 files = v.get("video_files") or []
-                # Pick cleanest HD mp4 (1080p or 720p)
-                hd = [f for f in files if f.get("file_type") == "video/mp4" and int(f.get("width", 0)) >= 720 and int(f.get("width", 0)) <= 1920]
+                hd = [f for f in files if f.get("file_type") == "video/mp4" and 720 <= int(f.get("width", 0)) <= 1920]
                 if not hd:
                     hd = [f for f in files if f.get("file_type") == "video/mp4"]
                 if not hd:
@@ -319,11 +340,12 @@ def fetch_pexels_cinema_clips(vibe: str, out_dir: Path, width: int, height: int,
                         shutil.copyfileobj(dr.raw, fp)
                 if dst.stat().st_size > 200_000:
                     seen_ids.add(vid_id)
+                    used_now.append(vid_id)
                     clips.append(dst)
-                    logger.info("🎬 Downloaded HD cinema clip %d/%d (%s)", len(clips), count, dst.name)
+                    logger.info("🎬 Downloaded fresh HD cinema clip %d/%d (%s)", len(clips), count, dst.name)
         except Exception as exc:
             logger.warning("Pexels video query '%s' error: %s", q, str(exc)[:90])
-    return clips
+    return clips, used_now
 
 
 def render_real_cinema_video(
@@ -341,10 +363,11 @@ def render_real_cinema_video(
 
     work = out_mp4.parent / "_cinema"
     work.mkdir(parents=True, exist_ok=True)
-    fps = 24
-    clip_dur = 12.0  # 12s smooth dreamy slow-motion per real HD scene (6 scenes = 72s rich reel!)
+    is_short = height > width
+    fps = 30 if is_short else 24
+    clip_dur = 6.5 if is_short else 12.0  # Snappy cozy pacing on Shorts, dreamy 12s on 45m Focus sets
 
-    # Create transparent TOP-LEFT luxury glass badge PNG (100% clear of YouTube's bottom player controls!)
+    # Minimalist Lofi-Girl / Cozy Window Rain frosted-glass HUD with late-night clock + weather + track title
     hud_png = work / "hud_top.png"
     hud = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     hd = ImageDraw.Draw(hud)
@@ -359,23 +382,27 @@ def render_real_cinema_video(
     f_sub = ImageFont.truetype(fp, max(16, int(20 * scale_f))) if fp else ImageFont.load_default()
     f_main = ImageFont.truetype(fp, max(24, int(32 * scale_f))) if fp else ImageFont.load_default()
 
-    pad = int(44 * scale_f)
-    cw = min(width - pad * 2, int(620 * scale_f))
-    ch = int(96 * scale_f)
-    hd.rounded_rectangle([pad, pad, pad + cw, pad + ch], radius=int(16 * scale_f), fill=(8, 12, 24, 155), outline=(230, 194, 122, 130), width=2)
-    hd.text((pad + int(22 * scale_f), pad + int(15 * scale_f)), "VELVET RAIN RADIO  ·  DEEP FOCUS", font=f_sub, fill=(230, 194, 122, 245))
-    hd.text((pad + int(22 * scale_f), pad + int(46 * scale_f)), title_label.upper()[:26], font=f_main, fill=(246, 248, 255, 248))
+    pad_x = int(44 * scale_f)
+    pad_y = int(150 * scale_f) if is_short else int(44 * scale_f)
+    cw = min(width - pad_x * 2, int(680 * scale_f))
+    ch = int(108 * scale_f)
+    night_clock = random.choice(["02:14 AM  ·  14°C RAIN", "01:48 AM  ·  12°C MIST", "03:05 AM  ·  11°C RAIN", "11:52 PM  ·  15°C DRIZZLE"])
+    hd.rounded_rectangle([pad_x, pad_y, pad_x + cw, pad_y + ch], radius=int(18 * scale_f), fill=(8, 12, 24, 168), outline=(230, 194, 122, 165), width=2)
+    hd.rectangle([pad_x + int(16 * scale_f), pad_y + int(18 * scale_f), pad_x + int(22 * scale_f), pad_y + ch - int(18 * scale_f)], fill=(230, 194, 122, 255))
+    hd.text((pad_x + int(36 * scale_f), pad_y + int(14 * scale_f)), f"VELVET RAIN RADIO   ·   {night_clock}", font=f_sub, fill=(230, 194, 122, 248))
+    hd.text((pad_x + int(36 * scale_f), pad_y + int(48 * scale_f)), title_label.upper()[:26], font=f_main, fill=(248, 249, 255, 252))
     hud.save(hud_png)
 
-    # Normalize & color-grade each real HD clip to exact 1080p 24fps with dreamy slow-mo + smooth fade in/out
+    # Normalize & color-grade each real HD clip to exact 1080p with warm amber/midnight lofi grade
     norm_clips: List[Path] = []
     for idx, src in enumerate(clips):
         dst = work / f"norm_{idx:02d}.mp4"
+        fd = 0.55 if is_short else 1.0
         vf = (
-            f"setpts=1.18*PTS,"
+            f"setpts=1.12*PTS,"
             f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height},"
-            f"fps={fps},eq=contrast=1.08:saturation=1.10:brightness=-0.04,"
-            f"fade=t=in:st=0:d=1.0,fade=t=out:st={clip_dur - 1.0:.2f}:d=1.0,format=yuv420p"
+            f"fps={fps},eq=contrast=1.10:saturation=1.14:brightness=-0.04,vignette=PI/5.5,"
+            f"fade=t=in:st=0:d={fd:.2f},fade=t=out:st={clip_dur - fd:.2f}:d={fd:.2f},format=yuv420p"
         )
         subprocess.run(
             [
@@ -383,21 +410,19 @@ def render_real_cinema_video(
                 "-stream_loop", "-1", "-i", str(src),
                 "-t", f"{clip_dur:.2f}",
                 "-vf", vf,
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-an",
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an",
                 str(dst),
             ],
             check=True,
         )
         norm_clips.append(dst)
 
-    # Extract sharpest clean frame from first real HD clip (before HUD) for high-CTR YouTube thumbnail!
     thumb_bg = work / "clean_thumb_bg.jpg"
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-ss", "3.0", "-i", str(norm_clips[0]), "-vframes", "1", "-q:v", "2", str(thumb_bg)],
+        ["ffmpeg", "-y", "-loglevel", "error", "-ss", "2.0", "-i", str(norm_clips[0]), "-vframes", "1", "-q:v", "2", str(thumb_bg)],
         check=True,
     )
 
-    # Concatenate all 6 graded cinema scenes into one rich multi-scene reel
     concat_txt = work / "reel.txt"
     concat_txt.write_text("\n".join(f"file '{p.resolve().as_posix()}'" for p in norm_clips), encoding="utf-8")
     raw_reel = work / "raw_reel.mp4"
@@ -406,29 +431,29 @@ def render_real_cinema_video(
         check=True,
     )
 
-    # Stamp TOP-LEFT glass badge + TOP-RIGHT live champagne-gold audio waveform onto the multi-scene reel
+    # Stamp frosted glass HUD + warm champagne-gold live audio waveform (eof_action=repeat prevents frame freeze!)
     reel_dur = min(total_dur, clip_dur * len(norm_clips))
     branded_reel = work / "branded_reel.mp4"
-    wave_w = int(240 * scale_f)
-    wave_h = int(46 * scale_f)
-    wave_x = width - wave_w - pad
-    wave_y = pad + int(24 * scale_f)
+    wave_w = int(width * 0.82) if is_short else int(280 * scale_f)
+    wave_h = int(76 * scale_f) if is_short else int(52 * scale_f)
+    wave_x = (width - wave_w) // 2 if is_short else (width - wave_w - pad_x)
+    wave_y = (height - wave_h - int(220 * scale_f)) if is_short else (pad_y + int(28 * scale_f))
 
     fc = (
         f"[1:v]format=rgba[hud];"
-        f"[2:a]atrim=0:{reel_dur:.2f},showwaves=s={wave_w}x{wave_h}:mode=cline:rate={fps}:colors=0xE6C27A@0.78:scale=sqrt[wv];"
-        f"[0:v][hud]overlay=0:0:shortest=1[l1];"
-        f"[l1][wv]overlay={wave_x}:{wave_y}:shortest=1,format=yuv420p[vout]"
+        f"[2:a]atrim=0:{reel_dur:.2f},showwaves=s={wave_w}x{wave_h}:mode=cline:rate={fps}:colors=0xE6C27A@0.85|0xF5D89A@0.75:scale=sqrt[wv];"
+        f"[0:v][hud]overlay=0:0:eof_action=repeat[l1];"
+        f"[l1][wv]overlay={wave_x}:{wave_y}:eof_action=pass,format=yuv420p[vout]"
     )
     subprocess.run(
         [
             "ffmpeg", "-y", "-loglevel", "error",
             "-i", str(raw_reel),
-            "-loop", "1", "-framerate", str(fps), "-t", f"{reel_dur:.2f}", "-i", str(hud_png),
+            "-i", str(hud_png),
             "-i", str(audio_m4a),
             "-filter_complex", fc,
-            "-map", "[vout]",
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-an",
+            "-map", "[vout]", "-t", f"{reel_dur:.2f}",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an",
             str(branded_reel),
         ],
         check=True,

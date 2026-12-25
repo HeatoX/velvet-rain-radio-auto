@@ -175,9 +175,10 @@ def main() -> None:
             pass
 
     if args.mode == "long":
-        target_sec = 45 * 60  # 45 minutes of uninterrupted deep focus
+        target_sec = 45 * 60  # 45 minutes of uninterrupted deep focus (4 smoothly crossfaded AI Lo-Fi tracks)
         audio_m4a, dur = produce_focus_audio_master(out_dir / "focus_master.m4a", target_sec, bpm, seed)
-        clips = fetch_pexels_cinema_clips(sess.get("vibe", "rainy_jazz"), out_dir / "clips", 1920, 1080, count=6)
+        clips, new_ids = fetch_pexels_cinema_clips(sess.get("vibe", "rainy_jazz"), out_dir / "clips", 1920, 1080, count=6, exclude_ids=state.get("used_clip_ids", [])[-90:])
+        state["used_clip_ids"] = (state.get("used_clip_ids", []) + new_ids)[-120:]
         video_mp4, thumb_bg = render_real_cinema_video(clips, audio_m4a, dur, out_dir / "velvet_rain_45m.mp4", sess["short_hl"], 1920, 1080)
         thumb_jpg = generate_focus_thumbnail(thumb_bg, sess["short_hl"], out_dir / "thumb.jpg", mins=45)
 
@@ -221,9 +222,10 @@ def main() -> None:
         except Exception as _me:
             logger.warning("Music release pack hook skipped: %s", _me)
     else:
-        target_sec = 55
+        target_sec = 52
         audio_m4a, dur = produce_focus_audio_master(out_dir / "short_master.m4a", target_sec, bpm, seed)
-        clips = fetch_pexels_cinema_clips(sess.get("vibe", "rainy_jazz"), out_dir / "clips_s", 1080, 1920, count=4)
+        clips, new_ids = fetch_pexels_cinema_clips(sess.get("vibe", "rainy_jazz"), out_dir / "clips_s", 1080, 1920, count=7, exclude_ids=state.get("used_clip_ids", [])[-90:])
+        state["used_clip_ids"] = (state.get("used_clip_ids", []) + new_ids)[-120:]
         video_mp4, _ = render_real_cinema_video(clips, audio_m4a, dur, out_dir / "velvet_rain_short.mp4", sess["short_hl"], 1080, 1920)
 
         yt_title = f"{sess['short_hl'].title()} — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts"
