@@ -71,14 +71,18 @@ def _gemini_optimize(payload: Dict[str, Any]) -> Dict[str, Any]:
         f'"topics_to_double_down": ["3 vibes ganadores"], "angles_to_avoid": ["2 ángulos débiles"], '
         f'"estimated_monetization_date": "Mes y año aprox. para monetizar según ritmo actual y nicho (ej. Ago–Oct 2027)", "estimated_monthly_usd": "Ingreso mensual estimado en USD al monetizar según nicho/idioma/RPM y tendencia (ej. $400–$1,100 USD/mes)", "daily_action_summary": "1 frase corta (máx 140 chars) en español"}}'
     )
-    for model_id in ("gemini-flash-latest", "gemini-flash-lite-latest"):
+    for model_id in ("gemini-flash-lite-latest", "gemini-flash-latest"):
         for key in keys:
             try:
-                client = genai.Client(api_key=key, http_options={"api_version": "v1beta"})
+                client = genai.Client(api_key=key, http_options=types.HttpOptions(api_version="v1beta", timeout=20_000))
                 resp = client.models.generate_content(model=model_id, contents=prompt, config=types.GenerateContentConfig(temperature=0.4, response_mime_type="application/json"))
                 txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", (getattr(resp, "text", "") or "").strip(), flags=re.I)
                 if txt:
-                    return json.loads(txt)
+                    data = json.loads(txt)
+                    if isinstance(data, list) and data and isinstance(data[0], dict):
+                        data = data[0]
+                    if isinstance(data, dict):
+                        return data
             except Exception:
                 continue
     return {}
@@ -154,6 +158,8 @@ def main() -> None:
     top3 = vids[:3]
     v2 = _fetch_analytics_v2(creds)
     ai = _gemini_optimize({"subs": subs, "views": total_views, "top": top3, "v2": v2})
+    if not isinstance(ai, dict):
+        ai = {}
 
     _real_eta, _real_usd = _compute_real_monetization_forecast(subs, total_views, vid_count, v2, 4.5, 9.0)
     if isinstance(ai, dict):
@@ -190,8 +196,27 @@ def main() -> None:
             f"🤖 *Mejora IA aplicada hoy:*\n_{ai.get('daily_action_summary', 'Monitoreo global activo.')}_\n"
             f"🏷️ {' '.join(ai.get('recommended_hashtags', [])[:5])}"
         )
-        (_r := requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": cid, "text": msg, "parse_mode": "Markdown"}, timeout=25)).status_code != 200 and requests.post(f"https://api.telegram.org/bot{tok}/sendMessage", json={"chat_id": cid, "text": msg.replace("*", "").replace("_", "")}, timeout=25)
+        _safe_tg_send(tok, cid, msg, markdown=True)
     logger.info("✨ Super Analista %s OK: subs=%d views=%d", CHANNEL_LABEL, subs, total_views)
+
+
+def _safe_tg_send(tok: str, cid: str, msg: str, markdown: bool = True) -> None:
+    import time as _t
+    url = f"https://api.telegram.org/bot{tok}/sendMessage"
+    for att in range(1, 3):
+        try:
+            payload = {"chat_id": cid, "text": msg[:3900]}
+            if markdown:
+                payload["parse_mode"] = "Markdown"
+            r = requests.post(url, json=payload, timeout=25)
+            if markdown and r.status_code != 200:
+                requests.post(url, json={"chat_id": cid, "text": msg[:3900].replace("*", "").replace("_", "")}, timeout=25)
+            return
+        except Exception as _exc:
+            if att < 2:
+                _t.sleep(3)
+            else:
+                logger.warning("Telegram aviso (no fatal): %s", str(_exc)[:100])
 
 
 if __name__ == "__main__":
