@@ -1,18 +1,25 @@
 {
-  "updated_at": "2026-12-26T01:07:53",
+  "updated_at": "2026-12-27T01:10:21",
   "channel": "VELVET RAIN RADIO",
   "subscribers": 1,
   "delta_subs": 0,
-  "total_views": 120,
-  "delta_views": 60,
-  "video_count": 12,
+  "total_views": 215,
+  "delta_views": 95,
+  "video_count": 13,
   "top_videos": [
     {
       "id": "JoHq4r8rXkQ",
       "title": "Hong Kong Rainy Neon — Smooth Midnight Lo-Fi & Jazz Noir [45 Min]",
-      "views": 58,
+      "views": 76,
       "likes": 2,
-      "score": 82
+      "score": 100
+    },
+    {
+      "id": "JkN78C0qY-c",
+      "title": "Midnight Rain Train — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "views": 53,
+      "likes": 2,
+      "score": 77
     },
     {
       "id": "S3iyph_sfNo",
@@ -20,13 +27,6 @@
       "views": 32,
       "likes": 3,
       "score": 68
-    },
-    {
-      "id": "JkN78C0qY-c",
-      "title": "Midnight Rain Train — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
-      "views": 32,
-      "likes": 2,
-      "score": 56
     }
   ],
   "analytics_v2": {
@@ -35,8 +35,18 @@
     "traffic_sources": [
       {
         "source": "SUBSCRIBER",
-        "views": 15,
-        "ret_pct": 1.6
+        "views": 42,
+        "ret_pct": 1.0
+      },
+      {
+        "source": "SHORTS",
+        "views": 38,
+        "ret_pct": 33.1
+      },
+      {
+        "source": "YT_SEARCH",
+        "views": 13,
+        "ret_pct": 3.2
       },
       {
         "source": "RELATED_VIDEO",
@@ -44,55 +54,47 @@
         "ret_pct": 9.4
       },
       {
-        "source": "YT_SEARCH",
-        "views": 10,
-        "ret_pct": 3.2
-      },
-      {
-        "source": "SHORTS",
-        "views": 9,
-        "ret_pct": 47.6
-      },
-      {
         "source": "YT_CHANNEL",
-        "views": 7,
-        "ret_pct": 10.2
+        "views": 9,
+        "ret_pct": 12.0
       }
     ],
-    "avg_retention_pct": 7.7,
-    "watch_hours_28d": 1.1,
+    "avg_retention_pct": 6.9,
+    "watch_hours_28d": 1.2,
     "subs_gained_28d": 1,
-    "views_28d": 58
+    "views_28d": 119
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Ciudad/Lugar] Rainy [Estética] — Smooth [Género] & [Género] [45 Min]",
-      "[Escenario Nocturno] — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
-      "Deep Focus Session: Midnight [Ambiente] & Jazz Noir [45 Min]"
+      "[Ciudad/Entorno Lluvioso] — [Subgénero: Midnight Lo-Fi / Jazz Noir] [45 Min]",
+      "[Atmósfera: Tren / Café Nocturno] — Cozy Rainy Lo-Fi para [Dormir / Estudiar]",
+      "Deep Focus: [Concepto Atmosférico] — Rainy Jazz & Instrumental Chill Beats"
     ],
     "thumbnail_guidelines": [
-      "Usar paletas de colores neón y morados con alta saturación para destacar en modo oscuro.",
-      "Incluir siempre una animación sutil de lluvia o elementos en movimiento (como un tren o una ventana).",
-      "Mantener tipografías minimalistas y limpias, evitando saturar el visual con demasiado texto."
+      "Paleta nocturna con contraste de lluvia y luces de neón cálidas (estilo Hong Kong Noir).",
+      "Perspectiva POV inmersiva (ventana empañada con gotas, tren en movimiento o mesa de café).",
+      "Minimalismo visual sin texto invasivo; máximo un badge discreto que resalte '45 MIN' o 'DEEP FOCUS'."
     ],
     "recommended_hashtags": [
       "#LofiHipHop",
       "#RainyJazz",
       "#StudyMusic",
       "#DeepFocus",
+      "#JazzNoir",
+      "#CozyLofi",
       "#VelvetRainRadio"
     ],
     "topics_to_double_down": [
-      "Cafés parisinos lluviosos con jazz suave",
-      "Atmosferas urbanas nocturnas estilo Hong Kong con neón",
-      "Viajes en tren bajo la lluvia para concentración profunda"
+      "Jazz Noir nocturno con lluvia urbana (fórmula comprobada con el video de Hong Kong).",
+      "Ambientes de viaje en tren bajo la lluvia (alta tracción visual en Shorts).",
+      "Sesiones de estudio de 45-60 min orientadas a deep focus con audio binaural de lluvia."
     ],
     "angles_to_avoid": [
-      "Videos demasiado cortos sin una narrativa visual clara de lluvia",
-      "Mezclar géneros musicales muy alejados del lo-fi y el jazz instrumental"
+      "Títulos genéricos sin ubicación geográfica o vibe claro (ej. 'Chill beats to relax').",
+      "Videos largos sin cortes temáticos ni sound design inmersivo de lluvia de fondo."
     ],
     "estimated_monetization_date": "Dic 2028 – Feb 2029",
     "estimated_monthly_usd": "$180 – $360 USD/mes",
-    "daily_action_summary": "Sube un Short diario de 15s para captar tráfico y programa una sesión larga de 45m semanal."
+    "daily_action_summary": "Sube 1 Short diario usando el hook del tren/café y enlázalo al long-form de Hong Kong para captar horas de visualización."
   }
 }
