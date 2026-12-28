@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-27T01:10:21",
+  "updated_at": "2026-12-28T01:05:27",
   "channel": "VELVET RAIN RADIO",
   "subscribers": 1,
   "delta_subs": 0,
-  "total_views": 215,
-  "delta_views": 95,
-  "video_count": 13,
+  "total_views": 275,
+  "delta_views": 60,
+  "video_count": 14,
   "top_videos": [
     {
       "id": "JoHq4r8rXkQ",
       "title": "Hong Kong Rainy Neon — Smooth Midnight Lo-Fi & Jazz Noir [45 Min]",
-      "views": 76,
+      "views": 78,
       "likes": 2,
-      "score": 100
+      "score": 102
     },
     {
       "id": "JkN78C0qY-c",
@@ -34,24 +34,24 @@
     "countries": [],
     "traffic_sources": [
       {
-        "source": "SUBSCRIBER",
-        "views": 42,
-        "ret_pct": 1.0
+        "source": "SHORTS",
+        "views": 97,
+        "ret_pct": 58.4
       },
       {
-        "source": "SHORTS",
-        "views": 38,
-        "ret_pct": 33.1
+        "source": "SUBSCRIBER",
+        "views": 54,
+        "ret_pct": 2.5
       },
       {
         "source": "YT_SEARCH",
-        "views": 13,
-        "ret_pct": 3.2
+        "views": 20,
+        "ret_pct": 4.0
       },
       {
         "source": "RELATED_VIDEO",
-        "views": 12,
-        "ret_pct": 9.4
+        "views": 19,
+        "ret_pct": 7.1
       },
       {
         "source": "YT_CHANNEL",
@@ -60,41 +60,39 @@
       }
     ],
     "avg_retention_pct": 6.9,
-    "watch_hours_28d": 1.2,
+    "watch_hours_28d": 1.8,
     "subs_gained_28d": 1,
-    "views_28d": 119
+    "views_28d": 209
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Ciudad/Entorno Lluvioso] — [Subgénero: Midnight Lo-Fi / Jazz Noir] [45 Min]",
-      "[Atmósfera: Tren / Café Nocturno] — Cozy Rainy Lo-Fi para [Dormir / Estudiar]",
-      "Deep Focus: [Concepto Atmosférico] — Rainy Jazz & Instrumental Chill Beats"
+      "[Ciudad/Lugar] Rainy [Vibe] — Smooth [Género] & [Género] [Duración]",
+      "[Escenario de Lluvia] — Cozy Rainy [Género] 🌧️🎧 #Lofi #Shorts",
+      "[Ambiente Nocturno] Neon — Deep Focus Lo-Fi & Jazz Noir [45 Min]"
     ],
     "thumbnail_guidelines": [
-      "Paleta nocturna con contraste de lluvia y luces de neón cálidas (estilo Hong Kong Noir).",
-      "Perspectiva POV inmersiva (ventana empañada con gotas, tren en movimiento o mesa de café).",
-      "Minimalismo visual sin texto invasivo; máximo un badge discreto que resalte '45 MIN' o 'DEEP FOCUS'."
+      "Usar paletas de colores oscuros con neones contrastantes (morado, cian, ámbar) para destacar en feeds nocturnos.",
+      "Incorporar elementos en movimiento sutiles como lluvia realista cayendo sobre cristales o luces reflejadas.",
+      "Mantener una tipografía minimalista y limpia sin saturar visualmente la miniatura para asegurar legibilidad en móviles."
     ],
     "recommended_hashtags": [
       "#LofiHipHop",
       "#RainyJazz",
       "#StudyMusic",
       "#DeepFocus",
-      "#JazzNoir",
-      "#CozyLofi",
       "#VelvetRainRadio"
     ],
     "topics_to_double_down": [
-      "Jazz Noir nocturno con lluvia urbana (fórmula comprobada con el video de Hong Kong).",
-      "Ambientes de viaje en tren bajo la lluvia (alta tracción visual en Shorts).",
-      "Sesiones de estudio de 45-60 min orientadas a deep focus con audio binaural de lluvia."
+      "Escenas urbanas asiáticas nocturnas con lluvia y neón (estilo Hong Kong/Tokio)",
+      "Shorts hiper-enfocados de trenes y cafeterías lluviosas con audio binaural",
+      "Sesiones largas de estudio de 45 minutos combinando Lo-Fi y Jazz Noir"
     ],
     "angles_to_avoid": [
-      "Títulos genéricos sin ubicación geográfica o vibe claro (ej. 'Chill beats to relax').",
-      "Videos largos sin cortes temáticos ni sound design inmersivo de lluvia de fondo."
+      "Contenido sin identidad visual clara o imágenes estáticas sin atmósfera inmersiva",
+      "Videos largos con baja retención inicial debido a intros demasiado lentas"
     ],
     "estimated_monetization_date": "Dic 2028 – Feb 2029",
     "estimated_monthly_usd": "$180 – $360 USD/mes",
-    "daily_action_summary": "Sube 1 Short diario usando el hook del tren/café y enlázalo al long-form de Hong Kong para captar horas de visualización."
+    "daily_action_summary": "Publica 1 Short diario de 15s con lluvia inmersiva y programa una sesión larga semanal."
   }
 }
