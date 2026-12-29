@@ -186,6 +186,7 @@ def main() -> None:
         yt_desc = (
             f"🌧️🎧 {sess['title']}\n\n"
             f"45 minutes of original vintage Fender Rhodes jazz, cozy lo-fi beats, and stereo velvet rain mastered for deep focus, studying, coding, reading, and late-night calm.\n\n"
+            f"🎧 Deep focus noise-cancelling headphones (eBay): https://www.ebay.com/sch/i.html?_nkw=noise+cancelling+study+headphones&mkcid=1&mkrid=711-53200-19255-0&siteid=0&campid=5338932253&customid=velvet-rain&toolid=10001&mkevt=1\n\n"
             f"⏱️ CHAPTERS:\n"
             f"00:00 I. First Raindrops & Warm Rhodes\n"
             f"09:00 II. Midnight Window Glow\n"
@@ -194,6 +195,7 @@ def main() -> None:
             f"36:00 V. Quiet Late-Night Fade\n\n"
             f"☕ Zero lyrics. Zero distractions. Pure flow state.\n"
             f"✨ Subscribe to @VelvetRainRadio for new 1080p focus sessions every week.\n\n"
+            f"Disclosure: When you click on links to eBay in this description and make a purchase, this channel may earn a commission through the eBay Partner Network (at no extra cost to you).\n\n"
             f"#LofiHipHop #RainyJazz #StudyMusic #DeepFocus #VelvetRainRadio #CodingMusic{ai_ht}"
         )
         tags = ["lofi hip hop", "rainy jazz", "study music", "deep focus", "coding music", "coffee shop jazz", "rain sounds", "velvet rain radio", "chillhop", "work music", "45 min lofi"]
