@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-30T01:05:28",
+  "updated_at": "2026-12-31T01:06:00",
   "channel": "VELVET RAIN RADIO",
   "subscribers": 1,
   "delta_subs": 0,
-  "total_views": 343,
-  "delta_views": 6,
-  "video_count": 16,
+  "total_views": 376,
+  "delta_views": 33,
+  "video_count": 18,
   "top_videos": [
     {
       "id": "JoHq4r8rXkQ",
@@ -40,18 +40,18 @@
       },
       {
         "source": "SUBSCRIBER",
-        "views": 83,
-        "ret_pct": 9.0
+        "views": 84,
+        "ret_pct": 9.3
       },
       {
         "source": "YT_SEARCH",
-        "views": 45,
-        "ret_pct": 2.8
+        "views": 47,
+        "ret_pct": 2.7
       },
       {
         "source": "RELATED_VIDEO",
-        "views": 21,
-        "ret_pct": 8.6
+        "views": 22,
+        "ret_pct": 8.2
       },
       {
         "source": "YT_CHANNEL",
@@ -59,21 +59,21 @@
         "ret_pct": 12.0
       }
     ],
-    "avg_retention_pct": 9.5,
-    "watch_hours_28d": 3.1,
+    "avg_retention_pct": 9.4,
+    "watch_hours_28d": 3.3,
     "subs_gained_28d": 1,
-    "views_28d": 338
+    "views_28d": 344
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Ciudad/Lugar] Rainy [Estética] — Smooth [Género] & [Género] [Duración]",
-      "[Escenario de Lluvia] + Cozy [Género] 🌧️🎧 #Lofi #Shorts",
-      "Deep Focus [Estética] Session — [Género] & Rainy Ambiance [Duración]"
+      "[Ciudad/Escenario] Rainy [Estética] — Smooth [Género] & [Género] [Duración Min]",
+      "[Escenario de Viaje] Rain [Medio de transporte] — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "[Ciudad Famosa] Café — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts"
     ],
     "thumbnail_guidelines": [
-      "Usar paletas de colores neón nocturnos (morado, cian, ámbar) con alta saturación para destacar en feed.",
-      "Incluir elementos visuales en movimiento sutil como lluvia cayendo sobre cristales o luces borrosas (bokeh).",
-      "Mantener la tipografía limpia y minimalista, evitando texto excesivo que sature la miniatura en móvil."
+      "Usar paletas de colores oscuros con neones contrastantes (violeta, cian y ámbar) para destacar en feeds nocturnos.",
+      "Incluir elementos en movimiento sutil o cinemagraphics (gotas de lluvia en cristal, neón parpadeante).",
+      "Mantener el texto mínimo o nulo; la atmósfera visual nocturna y lluviosa debe vender el clic por sí sola."
     ],
     "recommended_hashtags": [
       "#LofiHipHop",
@@ -83,16 +83,16 @@
       "#VelvetRainRadio"
     ],
     "topics_to_double_down": [
-      "Atmósferas urbanas asiáticas nocturnas (Neon & Jazz Noir)",
-      "Shorts de trenes y transporte público bajo la lluvia con Lo-Fi acogedor",
-      "Cafés europeos lluviosos combinados con jazz suave para estudio"
+      "Escenas urbanas asiáticas nocturnas con jazz noir y lluvia (ej. Hong Kong, Tokio)",
+      "Viajes acogedores en trenes bajo la lluvia con visuales Lo-Fi cortos",
+      "Cafés europeos lluviosos enfocados al estudio profundo y relajación"
     ],
     "angles_to_avoid": [
-      "Sesiones largas sin una temática visual o geográfica clara en el título",
-      "Uso de hashtags genéricos sin contexto de lluvia o enfoque profundo"
+      "Sesiones largas sin una narrativa visual o geográfica clara en el título",
+      "Contenido de Shorts con baja retención inicial en los primeros 2 segundos"
     ],
     "estimated_monetization_date": "Dic 2028 – Feb 2029",
     "estimated_monthly_usd": "$180 – $360 USD/mes",
-    "daily_action_summary": "Publica 1 Short diario de trenes/cafés lluviosos y mantén un video largo semanal de jazz nocturno."
+    "daily_action_summary": "Sube 1 Short diario optimizado para retención y 1 sesión larga semanal de jazz nocturno."
   }
 }
