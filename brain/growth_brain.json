@@ -1,18 +1,18 @@
 {
-  "updated_at": "2027-01-01T01:05:36",
+  "updated_at": "2027-01-02T01:05:32",
   "channel": "VELVET RAIN RADIO",
   "subscribers": 1,
   "delta_subs": 0,
-  "total_views": 393,
-  "delta_views": 17,
-  "video_count": 19,
+  "total_views": 406,
+  "delta_views": 13,
+  "video_count": 21,
   "top_videos": [
     {
       "id": "JoHq4r8rXkQ",
       "title": "Hong Kong Rainy Neon — Smooth Midnight Lo-Fi & Jazz Noir [45 Min]",
-      "views": 80,
+      "views": 81,
       "likes": 2,
-      "score": 104
+      "score": 105
     },
     {
       "id": "JkN78C0qY-c",
@@ -35,8 +35,8 @@
     "traffic_sources": [
       {
         "source": "SHORTS",
-        "views": 195,
-        "ret_pct": 57.2
+        "views": 206,
+        "ret_pct": 56.4
       },
       {
         "source": "SUBSCRIBER",
@@ -50,30 +50,30 @@
       },
       {
         "source": "RELATED_VIDEO",
-        "views": 22,
-        "ret_pct": 8.2
+        "views": 27,
+        "ret_pct": 6.7
       },
       {
-        "source": "YT_CHANNEL",
+        "source": "NO_LINK_OTHER",
         "views": 10,
-        "ret_pct": 8.7
+        "ret_pct": 5.3
       }
     ],
-    "avg_retention_pct": 9.3,
-    "watch_hours_28d": 3.3,
+    "avg_retention_pct": 8.4,
+    "watch_hours_28d": 3.4,
     "subs_gained_28d": 1,
-    "views_28d": 376
+    "views_28d": 393
   },
   "ai_recommendations": {
     "winning_title_formulas": [
-      "[Ciudad/Lugar] Rainy [Ambiente] — Smooth Midnight [Género] [45 Min]",
-      "[Lugar Emblemático] Train — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
-      "Rainy [Café/Espacio Urbano] — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts"
+      "[Ciudad/Escenario] Rainy [Estética] — Smooth [Género] [Duración Min]",
+      "[Escenario] Rain [Objeto/Lugar] — Cozy Rainy Lo-Fi 🌧️🎧 #Lofi #Shorts",
+      "[Ciudad] Rainy Neon — Smooth Midnight Lo-Fi & Jazz Noir [45 Min]"
     ],
     "thumbnail_guidelines": [
-      "Usar paletas de colores nocturnos con neones intensos y lluvia visible para destacar en feeds pequeños.",
-      "Incorporar elementos en movimiento sutil o cinemáticos que contrasten con fondos oscuros y acogedores.",
-      "Mantener tipografías minimalistas o prescindir de texto para que la atmósfera visual hable por sí sola."
+      "Usar paletas de colores nocturnas con tonos neón (púrpura, cian) y efectos de lluvia realista para generar alto contraste en móviles.",
+      "Incluir elementos en movimiento sutil o cinemagrafos que transmitan una atmósfera acogedora y cinematográfica inmediata.",
+      "Evitar texto excesivo en la miniatura; dejar que la estética visual de jazz noir y lluvia hable por sí sola para maximizar el CTR."
     ],
     "recommended_hashtags": [
       "#LofiHipHop",
@@ -83,16 +83,16 @@
       "#VelvetRainRadio"
     ],
     "topics_to_double_down": [
-      "Paisajes urbanos asiáticos nocturnos con neón (Hong Kong / Tokio)",
-      "Viajes en tren bajo la lluvia con jazz noir y lo-fi",
-      "Cafés parisinos acogedores en días lluviosos para Shorts de alta retención"
+      "Escenas urbanas nocturnas con estética asiática y jazz noir (ej. Hong Kong, Tokio)",
+      "Cortometrajes inmersivos de trenes y transporte público bajo la lluvia (#Shorts)",
+      "Cafés europeos lluviosos combinados con ritmos lo-fi relajantes para concentración"
     ],
     "angles_to_avoid": [
-      "Sesiones largas sin una temática visual o geográfica clara en el título",
-      "Videos enfocados puramente en tráfico de búsqueda general sin gancho estético en Shorts"
+      "Sesiones largas sin una temática visual o narrativa urbana clara en el título",
+      "Videos enfocados en tráfico de búsqueda general sin la atmósfera de lluvia y jazz noir"
     ],
     "estimated_monetization_date": "Dic 2028 – Feb 2029",
     "estimated_monthly_usd": "$180 – $360 USD/mes",
-    "daily_action_summary": "Publica 1 Short diario de 15s con estética lluviosa y mantén una sesión larga semanal."
+    "daily_action_summary": "Publica 1 Short diario de trenes/cafés lluviosos y mantén una sesión larga semanal de jazz noir para retención."
   }
 }
